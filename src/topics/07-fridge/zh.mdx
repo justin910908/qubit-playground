@@ -1,0 +1,197 @@
+import Widget from './Widget.tsx';
+
+<Goal>
+
+頻率 $f$ 的一個電磁模態（mode）在溫度 $T$ 下平均帶多少個熱光子（thermal photon），只由一個比值決定：一個光子的能量 $hf$ 除以熱能 $k_BT$（$h$ 是 Planck 常數，$k_B$ 是 Boltzmann 常數）。GHz 的量子位元要放在 mK，就是為了讓平均熱光子數遠小於 1。
+
+</Goal>
+
+<Predict>
+
+把一個 5 GHz 的量子位元放在 4 K——已經比室溫冷 75 倍。它所在的微波模態裡平均有幾個熱光子：幾乎 0、大約 0.01，還是十幾個？
+
+<div slot="answer">
+
+大約 **16 個**。對 5 GHz 來說，4 K 還很「熱」：熱能 $k_BT$ 是一個光子能量 $hf$ 的 17 倍。要降到 20 mK，平均光子數才剩百萬分之 6，兩者差了六個數量級。
+
+</div>
+
+</Predict>
+
+<Interactive presets={props.presets} stepper={props.stepper}>
+  <Widget client:load lang="zh" />
+</Interactive>
+
+<Tasks>
+
+<Task>
+
+符號說明：$\bar n$ 是平均光子數，$x=hf/k_BT$ 是上面那個比值；本頁的 $f$ 是頻率（Hz），不是角頻率 $\omega=2\pi f$。示意圖上的「50 K」級與「4 K」級是慣用的名稱，不是溫度；這台範例機器實際量到的溫度寫在名稱下面。
+
+按預設情境「5 GHz @ 20 mK」，然後由上到下依序點示意圖的每一級。
+
+<Expect>
+
+$\bar n$ 依序是 1250（室溫，300 K）→ 145（「50 K」級，35 K）→ 11.4（「4 K」級，2.85 K）→ 3.2（Still，882 mK）→ 0.0566（冷板，82 mK）→ $4.28\times10^{-18}$（混合室，6 mK）。前四級大致只是隨溫度照比例下降；低於特徵溫度 $T^*=hf/k_B=240$ mK 之後才變成指數下降。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+維持 5 GHz，拉溫度滑桿，找出 $\bar n=1$ 的溫度（先拖曳到附近，再用鍵盤 ← → 微調：每按一次改變第三位有效數字）。想看標記沿曲線移動：放開滑桿後直接捲到下方的圖，再按 ← →。
+
+<Expect>
+
+畫面在 346 mK 顯示 $\bar n=0.999$，在 347 mK 顯示 $\bar n=1$（三位有效數字；實際是 1.003）。剛好 $\bar n=1$ 是 $x=\ln2\approx0.693$，也就是 $T=hf/(k_B\ln2)\approx346.2$ mK，夾在這兩格之間。圖上的標記落在紅色的 $\bar n=1$ 橫線上，區域指示是「過渡區」。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+回到「5 GHz @ 20 mK」，溫度不動，把頻率往下拉，直到 $\bar n$ 升到 1%；再繼續拉到 1 GHz。
+
+<Expect>
+
+1.93 GHz 時 $\bar n=0.00984$，1.92 GHz 時 $\bar n=0.0101$（畫面 $x=4.61$）；剛好 1% 是 $x=\ln101\approx4.615$，$f\approx1.923$ GHz，夾在這兩格之間。到 1 GHz 時 $\bar n=0.0998$，約是 5 GHz 時的 1.6 萬倍（四個數量級）：同一台冷凍機，頻率越低的量子位元越難保持「空」。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+比較近似式：先按「5 GHz @ 4 K」，再按「5 GHz @ 20 mK」，看「兩個近似式與完整公式」那張表。
+
+<Expect>
+
+4 K（$x=0.06$）：高溫式 $1/x-\tfrac12$ 給 16.2，誤差 0.03%；低溫式給 0.942，誤差 94.18%，標為不適用並變灰。20 mK（$x=12$）：低溫式 $e^{-x}$ 給 $6.16\times10^{-6}$，誤差小於 0.01%；高溫式給 −0.417，連正負號都錯，變灰。古典的 $k_BT/hf=0.0833$ 比完整公式高估了約 1.35 萬倍。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+對照預設情境「5 GHz @ 300 K（室溫）」與「300 THz（近紅外光）@ 300 K」。
+
+<Expect>
+
+5 GHz：$x=8.00\times10^{-4}$，$\bar n=1250$。300 THz：$x=48$，$\bar n=1.44\times10^{-21}$。光學頻率的模態在室溫就幾乎是空的；微波頻率低了六萬倍，才需要冷凍機。
+
+</Expect>
+
+</Task>
+
+</Tasks>
+
+<Analogy>
+
+接收機工程師熟悉 Johnson–Nyquist 熱雜訊：每單位頻寬的雜訊功率是 $k_BT$，所以把前級冷卻可以壓低雜訊底（noise floor），整條接收鏈用雜訊溫度做串級預算。冷凍機裡每一級的衰減器（attenuator）也是同一件事：把上一級帶下來的熱輻射衰減掉，再換成這一級較冷的熱雜訊。
+
+<Limit>
+
+古典公式 $k_BT\cdot B$ 說雜訊隨 $T$ **線性**趨近零，這只在 $k_BT\gg hf$ 成立。一旦 $k_BT<hf$，熱光子數改成**指數**下降，古典公式永遠高估（5 GHz、20 mK 時高估約 1.35 萬倍）。另一方面，剩下的半個光子的真空漲落（vacuum fluctuation）不論降到多冷都拿不掉，古典圖像裡沒有這一項。
+
+</Limit>
+
+</Analogy>
+
+<Misconceptions>
+
+<Myth claim="要降到 mK 是因為這樣才會超導。">
+
+鋁是常用的量子位元材料，大約 1.2 K 以下就超導了（Cochran 與 Mapother 1958），比 mK 高得多；所以光是「要超導」並不需要降到 mK。需要 mK 是因為量子位元的躍遷頻率在 GHz：要 $k_BT\ll hf$，熱輻射才不會把它隨機激發。
+
+</Myth>
+
+<Myth claim="4 K 已經幾乎是絕對零度了。">
+
+對 5 GHz 而言，4 K 時 $\bar n\approx16$，20 mK 時 $\bar n\approx6\times10^{-6}$，差六個數量級。「冷不冷」要拿 $k_BT$ 跟 $hf$ 比，不是跟室溫比。
+
+</Myth>
+
+<Myth claim="溫度越低，量子位元就照比例越好。">
+
+在 $k_BT\ll hf$ 之後熱光子數是指數下降，再降溫能換到的好處很快就變得很小。而且本頁算的是**理想熱平衡**：實際上還有沿訊號線傳下來的熱輻射，所以量子位元的熱激發也取決於各級如何衰減與濾波（見 Krinner 等人 2019），其他來源也可能有影響。Jin 等人 2015 的量測中，冷凍機冷到一定程度後，殘餘激發就不再下降，量子位元比冷凍機更熱；作者考慮的可能原因是超導體中的熱準粒子（hot quasiparticle，來自被拆散的 Cooper 對）。
+
+</Myth>
+
+</Misconceptions>
+
+<SelfCheck>
+
+<Q>
+
+一個 6 GHz 的量子位元在 50 mK。$x=hf/k_BT$ 是多少？$\bar n$ 大約多少？（提示：1 GHz 對應 48 mK。）
+
+<A>
+
+$T^*=6\times48\text{ mK}=288$ mK，$x=288/50=5.76$。因為 $x>\ln100\approx4.605$，可以用 $\bar n\approx e^{-5.76}\approx3.2\times10^{-3}$。
+
+</A>
+
+</Q>
+
+<Q>
+
+把頻率與溫度同時乘以 10（50 GHz、200 mK），$\bar n$ 和 5 GHz、20 mK 時相比如何？
+
+<A>
+
+完全一樣，都是 $6.16\times10^{-6}$。$\bar n$ 只跟比值 $hf/k_BT$ 有關。
+
+</A>
+
+</Q>
+
+<Q>
+
+想讓 5 GHz 模態的 $\bar n<10^{-3}$，溫度要低於多少？
+
+<A>
+
+需要 $e^{x}-1>1000$，即 $x>\ln1001\approx6.91$，所以 $T<240\text{ mK}/6.91\approx34.7$ mK。在元件上驗算：34.7 mK 顯示 $9.93\times10^{-4}$，35 mK 已經是 0.00105。
+
+</A>
+
+</Q>
+
+</SelfCheck>
+
+<MathDetails>
+
+一個頻率 $f$ 的模態是一個諧振子（harmonic oscillator），帶 $n$ 個光子的能量比真空高 $n\,hf$。熱平衡時各 $n$ 的機率正比於 Boltzmann 因子 $e^{-n\,hf/k_BT}$，對這個等比級數取平均得到 Bose–Einstein 分佈：
+
+$$
+\bar n=\frac{1}{e^{x}-1},\qquad x=\frac{hf}{k_BT}.
+$$
+
+本頁一律用頻率 $f$（Hz）與 $h$。若改用角頻率 $\omega=2\pi f$（rad/s），同一個能量寫成 $\hbar\omega$，$\hbar=h/2\pi$。常數取 SI 2019 精確值：$h=6.626\,070\,15\times10^{-34}$ J·s，$k_B=1.380\,649\times10^{-23}$ J/K，所以 $h/k_B\approx48.0$ mK/GHz。畫面上的 $k_BT/h$ 是把熱能寫成 $E/h$，單位是 Hz（顯示為 MHz、GHz 或 THz）。
+
+近似式與適用範圍（元件只用完整公式，近似式僅供對照）：
+
+- $k_BT\ll hf$：$\bar n\approx e^{-x}$，相對誤差恰為 $e^{-x}$；$x>\ln100\approx4.605$ 時小於 1%。
+- $k_BT\gg hf$：$\bar n\approx\dfrac1x-\dfrac12$；相對誤差隨 $x$ 增大，$x<0.3194$ 時小於 1%（$x=0.3$ 時是 0.87%；這個界線是用數值方法解出來的）。
+- 對任何 $x>0$ 都有 $\bar n<1/x=k_BT/hf$：古典值永遠高估。
+
+反過來解：$T=\dfrac{hf}{k_B\ln(1+1/\bar n)}$；$\bar n=1$ 對應 $T=hf/(k_B\ln2)$。
+
+能隙為 $hf$ 的二能階系統在熱平衡下的激發態佔據率是 $P_e=\dfrac{1}{1+e^{x}}$，低溫時 $P_e\approx\bar n$，高溫時趨近 $\tfrac12$。
+
+適用範圍：單一模態、理想熱平衡。各級溫度是一台已發表機器在空機時的量測值（Krinner 等人 2019，表 1），僅為範例；「50 K」與「4 K」是那兩級的名稱，不是溫度（該機器量到 35 K 與 2.85 K）。示意圖是本站自行繪製的通用圖，不按比例。
+
+</MathDetails>
+
+<References>
+
+- M. A. Nielsen、I. L. Chuang，*Quantum Computation and Quantum Information*（10th Anniversary Edition，Cambridge University Press，2010），§7.3（諧振子與光子數）。[doi:10.1017/CBO9780511976667](https://doi.org/10.1017/CBO9780511976667)
+- S. Krinner 等，"Engineering cryogenic setups for 100-qubit scale superconducting circuit systems"，EPJ Quantum Technology **6**, 2 (2019)，CC BY 4.0。[doi:10.1140/epjqt/s40507-019-0072-0](https://doi.org/10.1140/epjqt/s40507-019-0072-0)（各級溫度範例值的出處；訊號線的衰減與熱負載）
+- F. Pobell，*Matter and Methods at Low Temperatures*，第 3 版，Springer (2007)。[doi:10.1007/978-3-540-46360-3](https://doi.org/10.1007/978-3-540-46360-3)（稀釋冷凍的原理）
+- X. Y. Jin 等，"Thermal and Residual Excited-State Population in a 3D Transmon Qubit"，Phys. Rev. Lett. **114**, 240501 (2015)。[doi:10.1103/PhysRevLett.114.240501](https://doi.org/10.1103/PhysRevLett.114.240501)（延伸閱讀：實際量到的殘餘激發態佔據率）
+- J. F. Cochran、D. E. Mapother，"Superconducting Transition in Aluminum"，Phys. Rev. **111**, 132–142 (1958)。[doi:10.1103/PhysRev.111.132](https://doi.org/10.1103/PhysRev.111.132)（鋁的超導轉變溫度）
+
+</References>

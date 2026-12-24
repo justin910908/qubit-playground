@@ -1,0 +1,206 @@
+import Widget from './Widget.tsx';
+
+<Goal>
+
+Every Grover iteration rotates the state by the same angle 2θ in a two-dimensional plane. When the answers are a small fraction of the items, stopping at the right count gives a success probability close to 1; going past it makes it worse. For a fixed number of answers, the count needed grows roughly in proportion to $\sqrt{N}$ (N is the number of items): a **quadratic speedup**, not an exponential one.
+
+</Goal>
+
+<Predict>
+
+One of 8 items is the answer. After 2 Grover iterations the probability of measuring the answer is 94.5%. If you run 4 iterations "to be safe", does it get closer to 100%?
+
+<div slot="answer">
+
+No. It drops to **1.2%**, worse than a single blind guess (12.5%). Each iteration turns the state by the same angle, so overshooting moves it away from the answer. A classical search only improves with more queries; this one does not.
+
+</div>
+
+</Predict>
+
+<Interactive presets={props.presets} stepper={props.stepper}>
+  <Widget client:load lang="en" />
+</Interactive>
+
+<Tasks>
+
+<Task>
+
+Terms: the **oracle** is a circuit that checks whether an input is an answer and, if so, flips the sign of that item's amplitude; the **diffusion** step mirrors every amplitude about the mean of all of them. Together they make one iteration.
+Start from the defaults (N = 8, M = 1, k = 0) and press → twice (or the "Step ▶" button twice).
+
+<Expect>
+
+First → (oracle): the marked bar flips from 0.3536 to −0.3536; the success probability is still 12.50%, but the mean line drops from 0.3536 to 0.2652. Second → (diffusion): the marked bar jumps to 0.8839, the others shrink to 0.1768, and the success probability becomes 78.13%. In the top-left picture the arrow has turned by a further 2θ; the angle in the readout goes from 20.705° to 62.114°.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Keep increasing k to 2, 3, 4 while watching the chart of success probability versus iterations.
+
+<Expect>
+
+k = 2 gives 121/128 = 94.53% (the first peak); k = 3 falls to 33.01%; k = 4 leaves 1.22%. The arrow has passed the $|\beta\rangle$ axis (the vertical axis of the top-left picture: the state in which a measurement is certain to give a marked item) and is heading away. The classical curve on the same axes is scored by the same rule (k queries, then one guess if nothing was found) and never falls: the readout gives 37.50% at k = 2 and 62.50% at k = 4.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Press the preset "N = 4: one iteration, certain", then move k to 2.
+
+<Expect>
+
+For N = 4, θ is exactly 30°, so one iteration lands on 90°: the success probability is exactly 1 (shown as 100.00%) and the other three amplitudes are exactly 0. At k = 2 the angle is 150° and the probability is back to 25.00%.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Press "N = 1024, optimum k = 25", then "N = 1024, k = 50 (overshoot)", and finally move k to 75.
+
+<Expect>
+
+k = 25: 99.95%, while the readout gives only 2.54% for 25 classical queries followed by one guess. k = 50: 0.02%, lower than the 0.10% at k = 0; the explanation below the readout says that the next iteration raises it. k = 75: back to 99.99% (the second peak). Another readout row is a different quantity: a classical search that goes on until it finds the answer needs 512.50 queries on average, 20.5 times the 25 iterations; as N grows this ratio grows only like $\sqrt{N}$.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Press "N = 64, 4 marked items", then set M to 1, then to 32.
+
+<Expect>
+
+M = 4: optimum 3 iterations, 96.13%. M = 1: the readout now gives an optimum of 6 (success probability at k_opt: 99.66%) — four times as many answers only halves the iteration count. M = 32 (half the items are answers): θ = 45°, and the success probability is stuck at 50.00% wherever you move k. You must know M to know where to stop.
+
+</Expect>
+
+</Task>
+
+</Tasks>
+
+### What matters to an engineer: symmetric keys
+
+Brute-force search of a $b$-bit key space takes about $2^{b-1}$ trials on average classically, and about $(\pi/4)\cdot 2^{b/2}$ **sequential** oracle calls with Grover (both approximations need $2^b\gg1$ and a single correct key). At face value the security exponent is halved, but the work still grows exponentially with $b$, which is why doubling the key length is the textbook remedy.
+Shor's algorithm is a different threat level: against RSA, ECDSA and ECDH it is a superpolynomial speedup over the best classical algorithms known, and it breaks them outright rather than halving an exponent.
+
+A practical caveat: in its Post-Quantum Cryptography FAQ (entry added 18 November 2018), NIST notes that the full speedup is obtained only when all the steps run one after another, and that it parallelises poorly, and concludes that Grover's algorithm will most likely give an attack on AES hardly any advantage, if any, so AES-128/192/256 can continue to be used. That is NIST's stated position (link in the references), not an assessment made by this site.
+
+<Analogy>
+
+Think of two identical, lossless, weakly coupled resonators (two equal LC tank circuits joined by a small capacitor, or two equal pendulums joined by a soft spring). Only the first one is ringing at the start; its energy flows gradually into the second one, the "answer" resonator, and if you do not stop when the transfer is complete, it flows all the way back. The share of the energy held by the second resonator goes back and forth as a $\sin^2$, just like the success probability here. Or think of a stepper motor that turns 2θ per step and must stop near 90°: the step count has to be worked out in advance.
+
+<Limit>
+
+With coupled resonators you can watch the energy on an instrument and stop when the transfer is complete. Grover does not allow that: one measurement returns a single item (the outcome is probabilistic) and destroys the state, so M must be known (or estimated) beforehand to work out at which count to stop. What goes back and forth is not energy but the probability of measuring an answer, and the two "resonators" are not two components: they are the parts of one register's state along two directions, the superposition of the answers and the superposition of everything else. Nor does the start have an empty second resonator: before any iteration the success probability is already M/N. Besides, a classical brute-force search only gets better with every extra query, while extra Grover iterations can make things worse; and the oracle is not a database lookup: it must be a reversible circuit that can evaluate "is this an answer?" on a superposed input.
+
+</Limit>
+
+</Analogy>
+
+<Misconceptions>
+
+<Myth claim="Grover gives an exponential speedup: it checks all N items in one go.">
+
+It needs about $\frac{\pi}{4}\sqrt{N/M}$ oracle calls (an approximation for $M\ll N$), each of which only turns the state by 2θ. That is a quadratic speedup, and it has been proved that when the answer can only be found by calling the oracle, no quantum algorithm can beat the $\sqrt{N}$ scaling (see the lower-bound papers in the references).
+
+</Myth>
+
+<Myth claim="More iterations always give a higher success probability.">
+
+The success probability is $\sin^2((2k+1)\theta)$, which oscillates. For N = 8 it is 94.5% after 2 iterations and 1.2% after 4.
+
+</Myth>
+
+<Myth claim="Grover searches a stored database.">
+
+The oracle is a circuit that evaluates a function (for example "does this key decrypt this ciphertext?"), not stored data. Loading N real records into a form that can be queried in superposition costs at least on the order of N by itself, which cancels the speedup.
+
+</Myth>
+
+</Misconceptions>
+
+<SelfCheck>
+
+<Q>
+
+N = 16, M = 1. What is the optimal iteration count, and why is it not $\sqrt{16}=4$?
+
+<A>
+
+$\theta=\arcsin(1/4)\approx14.4775°$, and $(2k+1)\theta$ should be as close to 90° as possible: k = 3 gives $7\theta\approx101.34°$ and 96.13%. k = 4 has already turned to $9\theta\approx130.30°$, leaving 58.17%. $\sqrt N$ is only the scaling; the actual count is the integer near $\frac{\pi}{4}\sqrt{N}\approx3.14$.
+
+</A>
+
+</Q>
+
+<Q>
+
+The search space grows from $2^{20}$ to $2^{22}$ items (4 times), with one answer in both cases. By what factor do the classical average number of queries until the answer is found and the optimal Grover iteration count grow?
+
+<A>
+
+The classical mean $(N+1)/2$ grows about 4 times (about 0.52 million → about 2.1 million). The optimal Grover count goes from 804 to 1608, twice as many. That is what quadratic means: 4 times the problem, twice the work. In terms of bits: each extra bit doubles the classical work and multiplies Grover's by about $\sqrt2\approx1.41$. That is slower growth, but Grover's work is still exponential in the number of bits $b$ (about $2^{b/2}$).
+
+</A>
+
+</Q>
+
+<Q>
+
+After the oracle flips the sign of the marked amplitude, no measurement probability has changed. So what did the oracle achieve?
+
+<A>
+
+It changed a relative phase (a sign). On the way to the first peak the marked amplitude is positive, so flipping its sign lowers the mean of all amplitudes. When the diffusion step mirrors everything about that mean, the marked item — far below the mean line — is thrown far above it, and the others go down (only a little per step when $N\gg M$). The sign itself cannot be measured; it takes the interference in the next step to turn it into a difference in probability.
+
+</A>
+
+</Q>
+
+</SelfCheck>
+
+<MathDetails>
+
+Symbols: $|\alpha\rangle$ is the equal superposition of all unmarked items and $|\beta\rangle$ the equal superposition of all marked items. With $\sin\theta=\sqrt{M/N}$ (Nielsen & Chuang write this angle as θ/2, so in the book one iteration rotates by θ), the uniform starting state is
+
+$$
+|s\rangle=\cos\theta\,|\alpha\rangle+\sin\theta\,|\beta\rangle .
+$$
+
+The oracle $O$ flips the sign of the marked items: in this plane, a reflection in the $|\alpha\rangle$ axis. The diffusion step $2|s\rangle\langle s|-I$ is a reflection in $|s\rangle$; on the amplitudes it reads $a_x\to 2\bar a-a_x$, with $\bar a$ the mean. Two reflections compose to a rotation by twice the angle between the two mirror lines, that is, by $2\theta$:
+
+$$
+G^k|s\rangle=\cos\big((2k+1)\theta\big)|\alpha\rangle+\sin\big((2k+1)\theta\big)|\beta\rangle,\qquad P_k=\sin^2\big((2k+1)\theta\big).
+$$
+
+Each marked item has amplitude $\sin((2k+1)\theta)/\sqrt M$ and each unmarked item $\cos((2k+1)\theta)/\sqrt{N-M}$.
+
+Optimal count (first peak): $k_{\rm opt}=\mathrm{round}\big(\frac{\pi}{4\theta}-\frac12\big)$ (an exact .5 is rounded down; this happens only at $M=N/2$, where $k_{\rm opt}=0$); the widget uses this exact expression. For $M\ll N$, $\theta\approx\sqrt{M/N}$ and so $k_{\rm opt}\approx\frac\pi4\sqrt{N/M}$; the approximation holds only for $M\ll N$ (at $M=N/2$, θ = 45° and it fails completely).
+
+Classical comparison (random queries without repeats): the probability of having hit at least one marked item after $k$ queries is $1-\binom{N-M}{k}/\binom{N}{k}$ ($\binom{n}{k}$ is the number of ways to choose $k$ out of $n$). Grover's $P_k$ is the probability that one unchecked answer, handed in after $k$ oracle calls, is right, so the classical curve in the widget is scored the same way: if the $k$ queries found nothing, one of the $N-k$ items not yet queried is guessed. It fails only when all $k$ queries and that guess miss, so the success probability is $1-\binom{N-M}{k+1}/\binom{N}{k+1}$ (for $k<N$; once $k\ge N-M$ success is certain, so the probability is 1); at $k=0$ both sides equal $M/N$. A different quantity is the number of queries until the first marked item is found, whose mean is $(N+1)/(M+1)$: a count, not a probability.
+
+The key-search table uses the approximations for $M=1$, $N=2^b\gg1$: classical $\approx2^{b-1}$, Grover $\approx(\pi/4)\,2^{b/2}=2^{\,b/2-0.35}$. It counts oracle calls only; it includes neither the circuit cost of each call nor error-correction overhead.
+
+Validity: ideal oracle, no noise, M known. When M is unknown it must be estimated first, or a schedule of growing iteration counts is used (see the paper by Boyer et al.).
+
+</MathDetails>
+
+<References>
+
+- M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information* (10th Anniversary Edition, Cambridge University Press, 2010), §6.1 (6.1.1 the oracle, 6.1.2 the procedure, 6.1.3 geometric visualization, 6.1.4 performance) and §6.6 (optimality of the search algorithm). [doi:10.1017/CBO9780511976667](https://doi.org/10.1017/CBO9780511976667)
+- L. K. Grover, "Quantum Mechanics Helps in Searching for a Needle in a Haystack", Phys. Rev. Lett. **79**, 325–328 (1997). [doi:10.1103/PhysRevLett.79.325](https://doi.org/10.1103/PhysRevLett.79.325)
+- M. Boyer, G. Brassard, P. Høyer and A. Tapp, "Tight Bounds on Quantum Searching", Fortschritte der Physik **46**, 493–505 (1998). [doi:10.1002/(SICI)1521-3978(199806)46:4/5\<493::AID-PROP493\>3.0.CO;2-P](<https://doi.org/10.1002/(SICI)1521-3978(199806)46:4/5%3C493::AID-PROP493%3E3.0.CO;2-P>) (several answers, unknown M)
+- C. H. Bennett, E. Bernstein, G. Brassard and U. Vazirani, "Strengths and Weaknesses of Quantum Computing", SIAM J. Comput. **26**, 1510–1523 (1997). [doi:10.1137/S0097539796300933](https://doi.org/10.1137/S0097539796300933) (the $\sqrt N$ lower bound)
+- C. Zalka, "Grover's quantum searching algorithm is optimal", Phys. Rev. A **60**, 2746–2751 (1999). [doi:10.1103/PhysRevA.60.2746](https://doi.org/10.1103/PhysRevA.60.2746)
+- NIST, Post-Quantum Cryptography FAQ, entry "To protect against the threat of quantum computers, should we double the key length for AES now?" (added 11/18/18). [csrc.nist.gov/projects/post-quantum-cryptography/faqs](https://csrc.nist.gov/projects/post-quantum-cryptography/faqs) (accessed 2026-12-23). The same entry also says that Grover's algorithm cuts a brute-force key search to about the square root of the number of steps needed classically.
+
+</References>

@@ -1,0 +1,6 @@
+---
+import { langFromUrl, ui } from '../i18n';
+const lang = langFromUrl(Astro.url);
+---
+
+<div class="expect"><strong>{ui.expect[lang]}</strong><slot /></div>

@@ -1,0 +1,206 @@
+import Widget from './Widget.tsx';
+
+<Goal>
+
+兩個量子位元糾纏（entanglement）成 Bell 態（糾纏程度最高的一種狀態）時，單看任何一個都只是公平硬幣；資訊全部藏在兩邊結果的關聯裡，而且這種關聯強到任何「事先講好」的古典方案都做不出來。CHSH 測試用一個數字 S 把這件事量出來。
+
+</Goal>
+
+<Predict>
+
+兩台裝置出廠時灌了同一個 PRNG seed，之後完全不通訊，也能吐出一模一樣的位元。Bell 態的兩個量子位元量出來也是完全相關。這兩件事是同一回事嗎？有沒有實驗分得出來？
+
+<div slot="answer">
+
+只量一種方向分不出來。讓兩邊各自在兩個量測角度之間隨機選，把四組關聯值合成 $S$：共用 seed（或任何事先寫好的查表）最多只能到 $|S|=2$，Bell 態可以到 $2\sqrt2\approx2.828$。這就是下面元件要讓你親手調出來的數字。
+
+</div>
+
+</Predict>
+
+<Interactive presets={props.presets} stepper={props.stepper}>
+  <Widget client:load lang="zh" />
+</Interactive>
+
+<Tasks>
+
+<Task>
+
+符號說明：$|q_0q_1\rangle$ 是兩個位元的狀態名稱，左邊那一位是電路最上面的線 q0。
+從第 0 步開始，依序切到第 1 步、第 2 步（α 保持 π/2），盯著兩顆小球與下面的數字。
+
+<Expect>
+
+第 0 步：兩支箭頭都指向北極，$|r|=1$、純度（purity）$=1$。純度 1 表示單看這個量子位元，它的狀態完全確定；0.5 表示公平硬幣。第 1 步：q0 的箭頭轉到 $+x$（球上標 $|{+}\rangle$ 的那一端，也就是 $(|0\rangle+|1\rangle)/\sqrt2$ 這個狀態），長度仍是 1（乘積態，product state）。第 2 步：振幅剩下 $|00\rangle$ 與 $|11\rangle$ 各 0.707，**兩支箭頭都縮到球心**，$|r|=0$、純度 $=0.5$；聯合機率表只剩對角線 0.5／0.5，邊際機率全是 0.5。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+停在第 2 步。一開始 b 和 a 相同（都是 0°）：先讀 $E(a,b)$，再把 b 拉到 90°（比 a 多 π/2）。接著隨意拉 b、b′，看「單看一邊」那張表。
+
+<Expect>
+
+$b=a$ 時 $E(a,b)=+1$（兩邊每次都一樣）；$b-a=\pi/2$ 時 $E=0$（完全無關）；中間是 $\cos(a-b)$。不論對方的角度怎麼動，自己這邊的 P(+) 永遠是 0.500：對方無法靠轉角度傳訊息過來。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+按「這個狀態的最佳角度」。對 Bell 態，它給的是 $a=0$、$a'=90^\circ$、$b=45^\circ$、$b'=-45^\circ$。
+
+<Expect>
+
+四個關聯值是 $+0.707$、$+0.707$、$+0.707$、$-0.707$，$S=2.828=2\sqrt2$，指標落在古典區（$|S|\le2$）外面、剛好在量子上限的刻度上。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+角度不動，切回第 1 步（還沒做 CNOT）。先自己調角度，想辦法把 S 推高，再按「這個狀態的最佳角度」。然後回到第 2 步，把 α 拉到 π/4，再按一次同一個按鈕。
+
+<Expect>
+
+第 1 步沿用原來的角度時 $S=0.000$。按鈕給 $a=a'=90^\circ$、$b=b'=0^\circ$，$S=S_{\max}=2.000$，怎麼調都不會更高：乘積態出不了古典區。第 2 步、α = π/4（部分糾纏）時，按鈕給 $a=0^\circ$、$a'=90^\circ$、$b=35.3^\circ$、$b'=-35.3^\circ$，$S=S_{\max}=2.449$；沿用 Bell 態的 $\pm45^\circ$ 只有 2.414（預設情境「部分糾纏」）。糾纏越少，能超出 2 的幅度越小。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+按「H（α = π/2）」再按「這個狀態的最佳角度」，回到 Bell 態＋最佳角度（也可以直接用第一個預設情境）。每組設定的取樣次數分別選 10、100、10000，seed 各試 0 到 5，每次都按「取樣」。
+
+<Expect>
+
+$\hat S$（取樣估計出來的 S）的標準誤差（standard error）是 $\sqrt{2/N}$，$N$ 是每組設定的取樣次數：10 次時 0.447，100 次時 0.141，10000 次時 0.014；要比的是 $S-2=0.828$。只取樣 10 次時，$\hat S$ 一跳就是 0.2，結論隨 seed 翻來翻去：seed 0、1、2 得到 2.400、2.800、2.600，比 2 高不到 2 個標準誤差，不足以宣稱違反；seed 3、5 得到 3.000、3.400，過了本頁的門檻，卻也超過 $2\sqrt2$，比任何量子態真正能給的還大。10 次取樣不能當證據。100 次時，這六個 seed 都比 2 高出 4.2 到 7.4 個標準誤差；10000 次時是 57.5 到 60.0 個，誤差棒短到被圓點蓋住。不論取樣幾次，$\hat S$ 都有大約一半的機會落在 $2\sqrt2$ 上方：那是統計起伏，次數越多，超出的幅度越小。
+
+</Expect>
+
+</Task>
+
+</Tasks>
+
+<Analogy>
+
+兩台裝置灌同一個 PRNG seed，或兩邊各拿一份相同的一次性密碼本（one-time pad）：不需要通訊，兩邊就有完全相關的位元。只量 Z 的時候，Bell 態看起來就是這樣。
+
+<Limit>
+
+共用 seed 是一種「局域隱變數」（local hidden variable）模型：每一邊的輸出只由自己的設定與事先共享的資料決定。不管查表寫得多聰明，這類模型的 $|S|$ 都不會超過 2；Bell 態到得了 $2\sqrt2$。另一方面，糾纏也**不能拿來傳訊息**：一邊自己的統計結果完全不受對方做了什麼影響。以 Bell 態來說，單看一邊就是公平硬幣：它的約化態（reduced state：把另一邊丟掉不看之後，這一邊剩下的狀態）是 $I/2$，也就是 2×2 單位矩陣的一半，沿任何方向量都是 50／50。要看到關聯，兩邊必須事後用普通通道把紀錄拿來對。
+
+</Limit>
+
+</Analogy>
+
+<Misconceptions>
+
+<Myth claim="糾纏可以用來超光速傳訊息。">
+
+每一邊自己的結果分佈（邊際機率）完全不隨對方的量測角度改變：在元件裡拉對方的角度，自己這邊的 P(+) 一個數字都不動。關聯只有在兩邊把結果拿來比對之後才看得到，而比對需要古典通訊。
+
+</Myth>
+
+<Myth claim="Bell 態裡的每個量子位元各自有一個狀態，只是我們不知道是哪一個。">
+
+如果是這樣，每一邊的結果機率就只由自己的狀態與自己的量測角度決定。這種情形用事先共享的亂數就模仿得出來，所以 $|S|$ 不可能超過 2。Bell 態中單一量子位元的約化態是 $I/2$（Bloch 向量長度 0），它不是「某個未知的箭頭」；所以本頁絕不把糾纏態畫成兩支獨立的純態箭頭。
+
+</Myth>
+
+<Myth claim="有關聯就是有糾纏。">
+
+古典世界到處都有關聯（同一個 seed、同一份密碼本）。「四個角度都相同」的預設情境裡每個 $E$ 都是 1，但 $S$ 只有 2，古典方案一樣做得到。古典做不到的是 $|S|>2$。
+
+</Myth>
+
+</Misconceptions>
+
+<SelfCheck>
+
+<Q>
+
+Bell 態中 q0 的約化態是 $I/2$，在 Z 基底是 50／50。這和 q0 處在 $|{+}\rangle$ 有什麼不同？
+
+<A>
+
+$|{+}\rangle$ 是純態（Bloch 向量長度 1，指向 $+x$）：量 X 一定得到 +。$I/2$ 的 Bloch 向量長度是 0：不管沿哪個方向量都是 50／50，純度是 0.5 而不是 1。
+
+</A>
+
+</Q>
+
+<Q>
+
+四個角度都相同時每個 $E$ 都是 1，關聯已經是最強了，為什麼 $S$ 只有 2？
+
+<A>
+
+$S=1+1+1-1=2$，最後一項是減的。單一方向上的完全相關用共用亂數就做得出來；要超過 2，必須讓四組**不同**角度的關聯同時都偏大（三個 $+0.707$ 加一個 $-0.707$），這是事先寫好的答案表做不到的。
+
+</A>
+
+</Q>
+
+<Q>
+
+理想的 Bell 態加最佳角度，$S=2.828$。元件用的門檻是 2 個標準誤差；如果想更保守，要求 $S-2$ 至少是 $\hat S$ 標準誤差的 5 倍，每組設定至少要取樣幾次？
+
+<A>
+
+四個 $E$ 都是 $\pm0.707$，所以 $\sigma_S=\sqrt{4\times0.5/N}=\sqrt{2/N}$。要 $\sqrt{2/N}\le0.828/5=0.166$，得 $N\ge73$（四組設定共 292 次）。這是沒有雜訊的理想值；真實裝置的 $S$ 比較小，需要更多次。
+
+</A>
+
+</Q>
+
+</SelfCheck>
+
+<MathDetails>
+
+電路：$|00\rangle \xrightarrow{R_y(\alpha)\ \text{on}\ q_0} \bigl(\cos\tfrac\alpha2|0\rangle+\sin\tfrac\alpha2|1\rangle\bigr)|0\rangle \xrightarrow{\text{CNOT}} \cos\tfrac\alpha2|00\rangle+\sin\tfrac\alpha2|11\rangle$。
+$\alpha=\pi/2$ 時 $R_y(\pi/2)|0\rangle=H|0\rangle$，得到 Bell 態 $|\Phi^+\rangle=(|00\rangle+|11\rangle)/\sqrt2$。
+
+約化態：把另一個量子位元「丟掉不看」（部分跡，partial trace）之後，$\rho_A=\mathrm{Tr}_B|\psi\rangle\langle\psi|=\mathrm{diag}(\cos^2\tfrac\alpha2,\ \sin^2\tfrac\alpha2)$，
+Bloch 向量 $(0,0,\cos\alpha)$，純度（purity）$\mathrm{Tr}\rho_A^2=\frac{1+\cos^2\alpha}{2}$。$\alpha=\pi/2$ 時 $\rho_A=I/2$（$I$ 是 2×2 單位矩陣）。
+
+量測：每邊量 $A(a)=\cos a\,Z+\sin a\,X$（結果 $\pm1$）；實作是先轉 $R_y(-a)$ 再量 Z。關聯值
+
+$$
+E(a,b)=P_{++}+P_{--}-P_{+-}-P_{-+}=\cos a\cos b+\sin\alpha\,\sin a\sin b ,
+$$
+
+對 $|\Phi^+\rangle$ 即 $E=\cos(a-b)$。
+
+$$
+S=E(a,b)+E(a,b')+E(a',b)-E(a',b').
+$$
+
+古典上限：若每次實驗四個答案 $A,A',B,B'\in\{\pm1\}$ 都事先存在，則 $A(B+B')+A'(B-B')=\pm2$。只要兩邊的量測角度是隨機選的，與這些事先準備的答案無關（例如不能由同一個 seed 決定），取平均就得 $|S|\le2$。
+減號放在四項中的哪一項都可以（等於把 $a$ 與 $a'$、或 $b$ 與 $b'$ 對調），所以四種放法都必須不超過 2。在本頁的情形（每邊兩種設定、兩種結果）反過來也成立：四種放法都不超過 2 時，一定能用事先寫好的答案表（依機率混用）做出同樣的四張機率表。元件四種放法都會檢查。
+
+量子上限（Tsirelson bound）：$|S|\le2\sqrt2$。對本頁的狀態、量測限制在 x–z 平面時，四個角度調到最好可得 $S_{\max}=2\sqrt{1+\sin^2\alpha}$；乘積態（第 0、1 步）是 2。第 2 步時，$a=0$、$a'=\pi/2$、$b=-b'=\arctan(\sin\alpha)$ 是達到 $S_{\max}$ 的一組角度（Bell 態是 $45^\circ$，$\alpha=\pi/4$ 是 $35.3^\circ$）。
+
+取樣：每組設定取樣 $N$ 次，$\hat E=(N_{\rm same}-N_{\rm diff})/N$，標準誤差 $\sqrt{(1-E^2)/N}$；四組互相獨立，$\sigma_S=\sqrt{\sum_i(1-E_i^2)/N}$。
+本頁以「$|\hat S|>2$，而且 $|\hat S|-2\ge2\sigma_S$」當作「可以宣稱違反」的門檻。這是為了教學選的數字，不是證明的標準：即使精確的 $|S|$ 沒有超過 2，光靠統計起伏也可能過關。常態分佈近似成立時（取樣次數多），機率最高約 2%；取樣次數少、關聯值又接近 ±1 時這個近似不成立，機率可以高出好幾倍。
+
+適用範圍：理想純態、理想投影量測、沒有雜訊；不處理真實實驗的偵測效率、局域性等漏洞（loophole），那些請看下面的實驗論文。
+
+</MathDetails>
+
+<References>
+
+- M. A. Nielsen、I. L. Chuang，*Quantum Computation and Quantum Information*（10th Anniversary Edition，Cambridge University Press，2010），§1.3.6、§2.4.3、§2.6。[doi:10.1017/CBO9780511976667](https://doi.org/10.1017/CBO9780511976667)
+- A. Einstein、B. Podolsky、N. Rosen，"Can Quantum-Mechanical Description of Physical Reality Be Considered Complete?"，Phys. Rev. **47**, 777–780 (1935)。[doi:10.1103/PhysRev.47.777](https://doi.org/10.1103/PhysRev.47.777)
+- J. S. Bell，"On the Einstein Podolsky Rosen paradox"，Physics Physique Fizika **1**, 195–200 (1964)。[doi:10.1103/PhysicsPhysiqueFizika.1.195](https://doi.org/10.1103/PhysicsPhysiqueFizika.1.195)
+- J. F. Clauser、M. A. Horne、A. Shimony、R. A. Holt，"Proposed Experiment to Test Local Hidden-Variable Theories"，Phys. Rev. Lett. **23**, 880–884 (1969)。[doi:10.1103/PhysRevLett.23.880](https://doi.org/10.1103/PhysRevLett.23.880)（CHSH 不等式）
+- B. S. Cirel'son，"Quantum generalizations of Bell's inequality"，Lett. Math. Phys. **4**, 93–100 (1980)。[doi:10.1007/BF00417500](https://doi.org/10.1007/BF00417500)（上限 $2\sqrt2$）
+- A. Aspect、J. Dalibard、G. Roger，"Experimental Test of Bell's Inequalities Using Time-Varying Analyzers"，Phys. Rev. Lett. **49**, 1804–1807 (1982)。[doi:10.1103/PhysRevLett.49.1804](https://doi.org/10.1103/PhysRevLett.49.1804)（實驗）
+- B. Hensen et al.，"Loophole-free Bell inequality violation using electron spins separated by 1.3 kilometres"，Nature **526**, 682–686 (2015)。[doi:10.1038/nature15759](https://doi.org/10.1038/nature15759)（實驗）
+
+</References>

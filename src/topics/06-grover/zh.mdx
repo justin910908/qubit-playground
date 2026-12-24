@@ -1,0 +1,206 @@
+import Widget from './Widget.tsx';
+
+<Goal>
+
+Grover 搜尋的每一次迭代（iteration），都把狀態在一個二維平面上轉固定的角度 2θ。答案只占全部項目的一小部分時，轉到對的次數就停，成功率接近 1；轉過頭反而變差。答案個數固定時，需要的次數大約與 $\sqrt{N}$ 成正比（N 是項目總數），這是**平方加速**（quadratic speedup），不是指數加速（exponential speedup）。
+
+</Goal>
+
+<Predict>
+
+8 個項目裡有 1 個是答案。做 2 次 Grover 迭代後，量到答案的機率是 94.5%。如果「保險一點」做 4 次，機率會更接近 100% 嗎？
+
+<div slot="answer">
+
+不會，只剩 **1.2%**，比亂猜一次（12.5%）還差。每次迭代都是轉同一個角度，轉過頭就又離開答案了。古典搜尋多查幾次只會更好，這裡不是。
+
+</div>
+
+</Predict>
+
+<Interactive presets={props.presets} stepper={props.stepper}>
+  <Widget client:load lang="zh" />
+</Interactive>
+
+<Tasks>
+
+<Task>
+
+名詞：**oracle** 是一個「檢查某個輸入是不是答案」的電路，是答案就把那個項目的振幅（amplitude）變號；**擴散**（diffusion）把每個振幅對全體的平均值鏡射。兩步合起來是一次迭代。
+從預設值（N = 8、M = 1、k = 0）開始，按兩次 →（或按兩次「下一步 ▶」）。
+
+<Expect>
+
+第一次 →（oracle）：標記項目的長條從 0.3536 翻成 −0.3536，成功率仍是 12.50%，但平均線從 0.3536 降到 0.2652。第二次 →（擴散）：標記項目彈到 0.8839，其餘降到 0.1768，成功率變成 78.13%。左上的圖裡箭頭多轉了 2θ；讀數裡的角度從 20.705° 變成 62.114°。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+繼續把 k 加到 2、3、4，同時看「成功率對迭代次數」那張圖。
+
+<Expect>
+
+k = 2 時 121/128 = 94.53%（第一個峰）；k = 3 掉到 33.01%；k = 4 只剩 1.22%。箭頭已經轉過 $|\beta\rangle$ 軸（左上圖的縱軸，代表「量到的一定是標記項目」的狀態）往另一邊去了。同一張圖上的古典曲線用同一把尺（查 k 次，沒查到就再猜一次），不會下降：讀數裡 k = 2 是 37.50%，k = 4 是 62.50%。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+按預設情境「N = 4：一次迭代就 100%」，再把 k 拉到 2。
+
+<Expect>
+
+N = 4 時 θ 剛好 30°，一次迭代轉到 90°：成功率正好是 1（顯示 100.00%），其餘三個振幅正好是 0。k = 2 時角度 150°，成功率退回 25.00%。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+按「N = 1024，最佳 k = 25」，再按「N = 1024，k = 50（轉過頭）」，最後把 k 拉到 75。
+
+<Expect>
+
+k = 25：99.95%；讀數裡古典查 25 次再猜一次只有 2.54%。k = 50：0.02%，比 k = 0 時的 0.10% 還低；下方的說明會寫「下一次迭代會讓它上升」。k = 75：又回到 99.99%（第二個峰）。另一個讀數是不同的量：古典要查到答案為止，平均得查 512.50 次，是 25 次的 20.5 倍；N 再大，這個倍數只照 $\sqrt{N}$ 成長。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+按「N = 64，4 個標記項目」，然後把 M 改成 1，再改成 32。
+
+<Expect>
+
+M = 4：最佳 3 次，成功率 96.13%。M = 1：讀數裡最佳變成 6 次（k_opt 時的成功率 99.66%）——答案變成 4 倍，迭代次數只減為一半。M = 32（一半都是答案）：θ = 45°，不管 k 拉到多少，成功率都卡在 50.00%。要知道 M 才知道該在哪裡停。
+
+</Expect>
+
+</Task>
+
+</Tasks>
+
+### 對工程師的重點：對稱金鑰
+
+暴力搜尋 $b$ 位元的金鑰空間，古典平均約需 $2^{b-1}$ 次嘗試；Grover 約需 $(\pi/4)\cdot 2^{b/2}$ 次**循序**的 oracle 呼叫（兩個近似都要 $2^b\gg1$、只有一把正確金鑰）。帳面上安全強度的指數減半，但工作量仍然隨 $b$ 指數成長，所以教科書的對策是把金鑰長度加倍。
+這和 Shor 演算法是不同等級的威脅：對 RSA、ECDSA、ECDH，Shor 相對於目前已知最好的古典演算法是超多項式（superpolynomial）加速，是直接破解，而不是把安全強度的指數減半。
+
+實務上的但書：NIST 在後量子密碼 FAQ（2018-11-18 新增的條目）中指出，所有步驟必須一個接一個循序執行，才拿得到完整的加速，而且很難平行化，因此認為 Grover 演算法對攻擊 AES 很可能幾乎沒有、甚至完全沒有優勢，AES-128／192／256 都可以繼續使用。這是 NIST 的立場（連結見參考資料），不是本站的評估。
+
+<Analogy>
+
+像兩個完全相同、無損耗、彼此弱耦合的諧振器（例如用小電容耦合的兩個相同 LC 共振電路，或用軟彈簧連起來的兩個相同單擺）。一開始只有第一個在振，能量慢慢流進第二個（「答案」那一個）；全部流過去之後如果不停下來，能量又原路流回第一個。第二個諧振器分到的能量比例，和這裡的成功率一樣，是 $\sin^2$ 的來回。也可以想成步進馬達，每步固定轉 2θ，要在 90° 附近停下來，步數得事先算好。
+
+<Limit>
+
+耦合諧振器的能量可以用儀器一路看著，流滿了再停；Grover 不行：一量測就只得到一個項目（結果是機率性的），狀態也跟著毀掉，所以要事先知道（或先估計）M，才算得出該停在第幾次。來回的也不是能量，而是量到答案的機率；兩個「諧振器」不是兩個元件，而是同一個暫存器的狀態在「答案的疊加」與「非答案的疊加」這兩個方向上的分量。起點也不是「第二個完全沒有能量」：還沒迭代時就有 M/N 的成功率。另外，古典的暴力搜尋多查一次只會更好，Grover 多做幾次迭代可能更糟；oracle 也不是查資料庫，它必須是一個可逆電路，能對疊加的輸入計算「是不是答案」。
+
+</Limit>
+
+</Analogy>
+
+<Misconceptions>
+
+<Myth claim="Grover 是指數加速，等於一次檢查完全部 N 個項目。">
+
+需要約 $\frac{\pi}{4}\sqrt{N/M}$ 次 oracle 呼叫（$M\ll N$ 時的近似），每次只把狀態轉 2θ。這是平方加速，而且已經證明：只能靠呼叫 oracle 來找答案時，任何量子演算法都不可能比 $\sqrt{N}$ 的量級更好（見參考資料中的下界證明）。
+
+</Myth>
+
+<Myth claim="迭代越多次，成功率越高。">
+
+成功率是 $\sin^2((2k+1)\theta)$，會來回振盪。N = 8 時 2 次是 94.5%，4 次是 1.2%。
+
+</Myth>
+
+<Myth claim="Grover 可以用來搜尋一個現成的資料庫。">
+
+oracle 是一個計算函數的電路（例如「這把金鑰能不能解開這段密文」），不是儲存的資料。要把 N 筆真實資料載入成可疊加查詢的形式，本身就至少要花 N 的量級，加速就沒了。
+
+</Myth>
+
+</Misconceptions>
+
+<SelfCheck>
+
+<Q>
+
+N = 16、M = 1。最佳迭代次數是多少？為什麼不是 $\sqrt{16}=4$？
+
+<A>
+
+$\theta=\arcsin(1/4)\approx14.4775°$，要讓 $(2k+1)\theta$ 最接近 90°：k = 3 時 $7\theta\approx101.34°$，成功率 96.13%。k = 4 已經轉到 $9\theta\approx130.30°$，只剩 58.17%。$\sqrt N$ 只是量級，實際次數是 $\frac{\pi}{4}\sqrt{N}\approx3.14$ 附近的整數。
+
+</A>
+
+</Q>
+
+<Q>
+
+搜尋空間從 $2^{20}$ 變成 $2^{22}$（4 倍），都只有 1 個答案。古典「查到答案為止」的平均查詢次數與 Grover 的最佳迭代次數各變成幾倍？
+
+<A>
+
+古典平均 $(N+1)/2$ 變成約 4 倍（約 52 萬 → 約 210 萬）。Grover 的最佳迭代次數從 804 變成 1608，是 2 倍。平方加速的意思就是：問題變成 4 倍，工作量只變成 2 倍。換成位元數來看：每多 1 個位元，古典工作量 ×2，Grover 約 ×$\sqrt2\approx1.41$。成長變慢了，但 Grover 的工作量仍然隨位元數 $b$ 指數成長（約 $2^{b/2}$）。
+
+</A>
+
+</Q>
+
+<Q>
+
+標記的振幅被 oracle 變號之後，量測機率完全沒變。那 oracle 到底做了什麼有用的事？
+
+<A>
+
+它改變了相對相位（正負號）。在轉到第一個峰之前，標記項目的振幅是正的，變號會讓全體振幅的平均值下降；擴散步驟對平均值鏡射時，在平均線下方很遠的標記項目被彈到平均線上方很遠，其餘項目則下降（$N\gg M$ 時每次只降一點）。正負號本身量不到，要靠下一步的干涉才變成機率的差別。
+
+</A>
+
+</Q>
+
+</SelfCheck>
+
+<MathDetails>
+
+符號：$|\alpha\rangle$ 是所有未標記項目的等權疊加，$|\beta\rangle$ 是所有標記項目的等權疊加。令 $\sin\theta=\sqrt{M/N}$（Nielsen & Chuang 把這個角記作 θ/2，所以書中一次迭代轉的是 θ），起始的均勻疊加是
+
+$$
+|s\rangle=\cos\theta\,|\alpha\rangle+\sin\theta\,|\beta\rangle .
+$$
+
+oracle $O$ 把標記項目變號，在這個平面上是對 $|\alpha\rangle$ 軸的鏡射；擴散 $2|s\rangle\langle s|-I$ 是對 $|s\rangle$ 的鏡射，寫成振幅就是 $a_x\to 2\bar a-a_x$（$\bar a$ 是平均）。兩次鏡射合成一次旋轉，角度是兩條鏡射軸夾角的兩倍，也就是 $2\theta$：
+
+$$
+G^k|s\rangle=\cos\big((2k+1)\theta\big)|\alpha\rangle+\sin\big((2k+1)\theta\big)|\beta\rangle,\qquad P_k=\sin^2\big((2k+1)\theta\big).
+$$
+
+每個標記項目的振幅是 $\sin((2k+1)\theta)/\sqrt M$，每個未標記項目是 $\cos((2k+1)\theta)/\sqrt{N-M}$。
+
+最佳次數（第一個峰）：$k_{\rm opt}=\mathrm{round}\big(\frac{\pi}{4\theta}-\frac12\big)$（剛好是 .5 時取較小的整數；這只發生在 $M=N/2$，那時 $k_{\rm opt}=0$），元件用的是這個精確式。$M\ll N$ 時 $\theta\approx\sqrt{M/N}$，所以 $k_{\rm opt}\approx\frac\pi4\sqrt{N/M}$；這個近似只在 $M\ll N$ 成立（$M=N/2$ 時 θ = 45°，完全不適用）。
+
+古典對照（隨機抽查、不重複）：查 $k$ 次後已經碰到至少一個標記項目的機率是 $1-\binom{N-M}{k}/\binom{N}{k}$（$\binom{n}{k}$ 是從 $n$ 個裡選 $k$ 個的方法數）。Grover 的 $P_k$ 是「用掉 $k$ 次 oracle 呼叫後，交出一個不再驗證的答案」猜對的機率，所以元件裡的古典曲線用同一把尺：$k$ 次都沒查到時，再從沒查過的 $N-k$ 個裡猜一個。這樣要 $k$ 次查詢和那一次猜測全部落空才算失敗，成功率是 $1-\binom{N-M}{k+1}/\binom{N}{k+1}$（$k<N$；$k\ge N-M$ 時必定成功，機率是 1）；$k=0$ 時兩邊都是 $M/N$。另一個不同的量是「查到第一個標記項目為止」的查詢次數，它的平均值是 $(N+1)/(M+1)$：這是次數，不是機率。
+
+金鑰搜尋的表格用 $M=1$、$N=2^b\gg1$ 的近似：古典 $\approx2^{b-1}$，Grover $\approx(\pi/4)\,2^{b/2}=2^{\,b/2-0.35}$。這只數 oracle 呼叫次數，沒有算每次呼叫的電路成本，也沒有算錯誤更正的開銷。
+
+適用範圍：理想 oracle、無雜訊、M 已知。M 未知時要先估計或用逐步加長的策略（見 Boyer 等人的論文）。
+
+</MathDetails>
+
+<References>
+
+- M. A. Nielsen、I. L. Chuang，*Quantum Computation and Quantum Information*（10th Anniversary Edition，Cambridge University Press，2010），§6.1（6.1.1 oracle、6.1.2 步驟、6.1.3 幾何圖像、6.1.4 效能）、§6.6（搜尋演算法的最佳性）。[doi:10.1017/CBO9780511976667](https://doi.org/10.1017/CBO9780511976667)
+- L. K. Grover，"Quantum Mechanics Helps in Searching for a Needle in a Haystack"，Phys. Rev. Lett. **79**, 325–328 (1997)。[doi:10.1103/PhysRevLett.79.325](https://doi.org/10.1103/PhysRevLett.79.325)
+- M. Boyer、G. Brassard、P. Høyer、A. Tapp，"Tight Bounds on Quantum Searching"，Fortschritte der Physik **46**, 493–505 (1998)。[doi:10.1002/(SICI)1521-3978(199806)46:4/5\<493::AID-PROP493\>3.0.CO;2-P](<https://doi.org/10.1002/(SICI)1521-3978(199806)46:4/5%3C493::AID-PROP493%3E3.0.CO;2-P>)（多個答案、M 未知時的分析）
+- C. H. Bennett、E. Bernstein、G. Brassard、U. Vazirani，"Strengths and Weaknesses of Quantum Computing"，SIAM J. Comput. **26**, 1510–1523 (1997)。[doi:10.1137/S0097539796300933](https://doi.org/10.1137/S0097539796300933)（$\sqrt N$ 下界）
+- C. Zalka，"Grover's quantum searching algorithm is optimal"，Phys. Rev. A **60**, 2746–2751 (1999)。[doi:10.1103/PhysRevA.60.2746](https://doi.org/10.1103/PhysRevA.60.2746)
+- NIST，Post-Quantum Cryptography FAQ，條目 "To protect against the threat of quantum computers, should we double the key length for AES now?"（2018-11-18 新增）。[csrc.nist.gov/projects/post-quantum-cryptography/faqs](https://csrc.nist.gov/projects/post-quantum-cryptography/faqs)（2026-12-23 查閱）。同一條目也說明：用 Grover 演算法做暴力金鑰搜尋，所需的步數大約是古典做法的平方根。
+
+</References>

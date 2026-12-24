@@ -1,0 +1,6 @@
+---
+import { langFromUrl, ui } from '../i18n';
+const lang = langFromUrl(Astro.url);
+---
+
+<details><summary>{ui.answer[lang]}</summary><slot /></details>

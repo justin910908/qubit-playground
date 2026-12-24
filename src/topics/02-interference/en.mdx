@@ -1,0 +1,201 @@
+import Widget from './Widget.tsx';
+
+<Goal>
+
+Quantum probabilities come from adding amplitudes first and squaring afterwards: the amplitudes of two paths can reinforce or cancel. That is interference; quantum algorithms work by arranging it so that the right answer becomes likely.
+
+</Goal>
+
+<Predict>
+
+A qubit starts in state 0 (written $|0\rangle$). Send it through one H gate and measure: you get 0 or 1 with 50% each, which looks like a coin toss. Now do not measure in between; apply a second H gate (a second coin toss?) and only then measure. What is the probability of 0?
+
+<div slot="answer">
+
+100%, not 50%. Quantum mechanics gives every path an amplitude, a complex number: the amplitudes of the steps along a path multiply; paths that lead to the same outcome have their amplitudes added, and the probability is the squared magnitude of that sum. The H gate gives every "input → output" transition the amplitude $\tfrac{1}{\sqrt2}$, except "1 → 1", which gets $-\tfrac{1}{\sqrt2}$; that single minus sign is what makes cancellation possible. Starting from 0, the qubit can pass through 0 or through 1 in the middle: the two paths into output 1 have amplitudes $+\tfrac12$ and $-\tfrac12$ and cancel; the two paths into output 0 are both $+\tfrac12$ and add up to 1. Two coin tosses can never undo randomness, so the state after the first H (both paths carry an amplitude; this is called a superposition) is not "really 0 or 1, we just don't know which". Put a phase gate $p(\varphi)$ between the two H gates (it multiplies the amplitude of the path through 1 by $e^{i\varphi}$) and you can tune the result continuously from 100% down to 0%.
+
+</div>
+
+</Predict>
+
+<Interactive presets={props.presets} stepper={props.stepper}>
+  <Widget client:load lang="en" />
+</Interactive>
+
+<Tasks>
+
+<Task>
+
+Notation: $|0\rangle$ and $|1\rangle$ are just names for "state 0" and "state 1". Each amplitude is drawn as an arrow (a phasor in the complex plane); a probability is the squared length of an arrow. In the circuit, lower-case p(φ) is the phase gate; capital P(0), P(1) are the probabilities of measuring 0, 1.
+Keep η at 0 and move φ slowly from 0 to 2π.
+
+<Expect>
+
+P(0) falls from 1 to 0 (at φ = π) and returns to 1, following $\cos^2(\varphi/2)$. For output 0 the two arrows point the same way at φ = 0 and chain to length 1; at φ = π they are opposite and end back at the origin, length 0. Output 1 does the reverse.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Click the preset "φ = π/3 → P(0) = 0.75".
+
+<Expect>
+
+The resultant for output 0 has length 0.866, whose square is P(0) = 0.750; for output 1 the length is 0.5 and P(1) = 0.250. Both path arrows still have length ½: only the angle between them changed.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Click "Control: measure in the middle" (η = 1), then sweep φ from 0 to 2π.
+
+<Expect>
+
+P(0) stays at 0.500 and the fringe is a flat line. The arrow via $|1\rangle$ still turns, but the two arrows can no longer be added: the probability bar is made of two pieces, ¼ + ¼. This is a classical probability mixture, and nobody has to look at the middle result for it to happen.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Click "Partial measurement η = 0.5", read P(0), then sweep φ again.
+
+<Expect>
+
+Right after the click (φ = π/3), P(0) = 0.5 × 0.75 + 0.5 × 0.5 = 0.625. During the sweep the fringe survives at half contrast: P(0) swings between 0.25 and 0.75, visibility V = 0.50.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Set η back to 0 and φ to π/2 (the slider reads 0.500π). Choose "100 shots" and press the sample button; change the seed from 1 to 2 and sample again; then change to "10000 shots" and sample once more.
+
+<Expect>
+
+The dots scatter around the solid line, more tightly with more shots. The line under the plot reports the sampled point nearest the current φ: at φ = 0.500π the standard error (the typical scatter of the estimate) is 0.050 for 100 shots and 0.0050 for 10000 shots; 100 times more shots shrink it only to 1/10. The dots at φ = 0 and 2π sit exactly on 1 and the dot at φ = π exactly on 0 (a probability of 1 or 0 has no scatter). The same seed always gives the same dots; with another seed most of the other dots move (easiest to see at 100 shots: the line under the plot goes from 52 / 100 = 0.520 to 47 / 100 = 0.470).
+
+</Expect>
+
+</Task>
+
+</Tasks>
+
+<Analogy>
+
+This is an RF power combiner, or multipath fading: two copies of one signal arrive over two paths with equal amplitude and add, and the output power depends on their phase difference: anywhere from 0 to 4 times the output power obtained with only one path connected (on this page: ¼ becomes anything from 0 to 1). Zero phase difference is constructive, π cancels completely. The arithmetic is the same too: add the complex amplitudes (phasors) first, then take the squared magnitude.
+
+<Limit>
+
+A classical combiner (take a Wilkinson type, which has an isolation resistor) divides the power between its output port and that resistor every single time: whatever is missing at the output is dissipated in the resistor, which plays the role of output 1 on this page. So a single measurement shows the ratio. One qubit returns one bit per run, and the fringe exists only in the statistics of many runs. Also, a classical circuit can be probed mid-path with a high-impedance probe that barely disturbs the result; in a quantum circuit, gaining "which path" information in the middle fades the fringe: the more complete the information, the fainter the fringe, and if the path is fully measured in every run the fringe is gone. (This page's model is "one full measurement with probability η", for which V = 1 − η.)
+
+</Limit>
+
+</Analogy>
+
+<Misconceptions>
+
+<Myth claim="A superposition just means we don't know which path was taken; it is ordinary probability.">
+
+If the qubit had really taken one path and we merely didn't know which, the result would look like the control group: P(0) = 0.5 whatever φ is. In fact P(0) can be 1 or 0, which only happens when amplitudes add. Superposition is not missing information.
+
+</Myth>
+
+<Myth claim="A quantum computer is fast because it tries all answers at once.">
+
+Reading out gives a single outcome; the rest is inaccessible. What an algorithm actually does is arrange phases so that paths leading to wrong answers cancel and paths leading to the right answer add, just as this page pushes P(0) to 1. Whether there is a speedup, and how large it is, depends on whether the problem lets you arrange such interference: with only a black box to query, Grover search gives a quadratic speedup (topic 6); Shor's algorithm exploits periodic structure and gives a superpolynomial speedup over the best known classical method (topic 5).
+
+</Myth>
+
+</Misconceptions>
+
+<SelfCheck>
+
+<Q>
+
+With η = 0 and φ = π/2, what is P(0)? What do the two arrows for output 0 look like?
+
+<A>
+
+Two arrows of length ½ at right angles; the resultant has length $\tfrac{\sqrt2}{2}\approx0.707$, whose square is P(0) = 0.5. Note that this 0.5 has a different origin from the control group's 0.5: here a small change of φ changes the probability, there it does not.
+
+</A>
+
+</Q>
+
+<Q>
+
+Replace the phase gate $p(\varphi)$ by the rotation gate $rz(\varphi)$ (a turn by φ about the z axis of the Bloch sphere). Does the fringe change?
+
+<A>
+
+No. $p(\varphi)=e^{i\varphi/2}\,rz(\varphi)$: they differ by a global phase only, so all arrows turn by the same angle and squared lengths are unchanged. At φ = π/3 both give P(0) = 0.75.
+
+</A>
+
+</Q>
+
+<Q>
+
+A measured fringe has P(0) at most 0.9 and at least 0.1. In this page's model, what is η?
+
+<A>
+
+Visibility $V=\dfrac{0.9-0.1}{0.9+0.1}=0.8$, so η = 1 − V = 0.2: as if the environment "measured" the path in 1 run out of 5 on average.
+
+</A>
+
+</Q>
+
+</SelfCheck>
+
+<MathDetails>
+
+The circuit is $|0\rangle \to H \to p(\varphi) \to H \to$ measurement. The matrices of the two gates are
+
+$$
+H=\frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix},\qquad
+p(\varphi)=\begin{pmatrix}1&0\\0&e^{i\varphi}\end{pmatrix}.
+$$
+
+Each matrix element is the amplitude for going from one input state to one output state: of the four elements of $H$ only "1 → 1" is negative, and $p(\varphi)$ multiplies state 1 alone by $e^{i\varphi}$. Multiply the elements met along each path, then add the two paths; this gives the amplitudes $c_0$, $c_1$ of outputs 0 and 1:
+
+$$
+\begin{aligned}
+c_0&=\underbrace{\tfrac{1}{\sqrt2}\cdot1\cdot\tfrac{1}{\sqrt2}}_{\text{via }|0\rangle}+\underbrace{\tfrac{1}{\sqrt2}\cdot e^{i\varphi}\cdot\tfrac{1}{\sqrt2}}_{\text{via }|1\rangle}=\frac{1+e^{i\varphi}}{2},\\
+c_1&=\underbrace{\tfrac{1}{\sqrt2}\cdot1\cdot\tfrac{1}{\sqrt2}}_{\text{via }|0\rangle}+\underbrace{\tfrac{1}{\sqrt2}\cdot e^{i\varphi}\cdot\left(-\tfrac{1}{\sqrt2}\right)}_{\text{via }|1\rangle}=\frac{1-e^{i\varphi}}{2}.
+\end{aligned}
+$$
+
+Without a middle measurement the probability is the square of the sum, which contains a cross term (the interference term):
+
+$$
+P(0)=|c_0|^2=\tfrac14+\tfrac14+\tfrac12\cos\varphi=\cos^2\frac\varphi2,\qquad P(1)=\sin^2\frac\varphi2 .
+$$
+
+After one measurement in the computational basis in the middle (result discarded) the path is definite and only probabilities add: $P(0)=\tfrac14+\tfrac14=\tfrac12$. The cross term is gone.
+
+If the middle measurement happens with probability $\eta$,
+
+$$
+P(0)=\frac{1+(1-\eta)\cos\varphi}{2},\qquad V=\frac{P_{\max}-P_{\min}}{P_{\max}+P_{\min}}=1-\eta .
+$$
+
+Sampling: repeat the circuit $n$ times (independent runs); the fraction of 0s estimates $P(0)$ with standard error $\sqrt{P(0)\,(1-P(0))/n}$ (binomial distribution).
+
+Validity: one qubit, ideal gates and an ideal final measurement. The η model is "a projective measurement with probability η", equivalent to multiplying the off-diagonal elements of the density matrix (the matrix that describes quantum superpositions and classical probability mixtures together) by $1-\eta$ (phase damping); it does not describe any particular hardware.
+
+</MathDetails>
+
+<References>
+
+- M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information* (10th Anniversary Edition, Cambridge University Press, 2010), §1.3.1 (single qubit gates), §1.4.2 (quantum parallelism), §1.4.3 (Deutsch's algorithm), §2.2.3 (quantum measurement), §8.3.6 (phase damping). [doi:10.1017/CBO9780511976667](https://doi.org/10.1017/CBO9780511976667)
+- R. Cleve, A. Ekert, C. Macchiavello, M. Mosca, "Quantum algorithms revisited", Proc. R. Soc. Lond. A **454**, 339–354 (1998). [doi:10.1098/rspa.1998.0164](https://doi.org/10.1098/rspa.1998.0164) (describes quantum algorithms as multi-particle interference)
+
+</References>

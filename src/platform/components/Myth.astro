@@ -1,0 +1,14 @@
+---
+import { langFromUrl, ui } from '../i18n';
+interface Props {
+  claim: string;
+}
+const { claim } = Astro.props;
+const lang = langFromUrl(Astro.url);
+---
+
+<div class="card myth">
+  <p class="claim">{claim}</p>
+  <span class="lab">{ui.fact[lang]}</span>
+  <slot />
+</div>

@@ -1,0 +1,202 @@
+import Widget from './Widget.tsx';
+
+<Goal>
+
+一個量子位元（qubit）的狀態可以畫成球面上的一個點；閘（gate）是把球轉一下，量測（measurement）是把點投影到一條軸上、而且只回給你一個位元。
+
+</Goal>
+
+<Predict>
+
+把箭頭放在赤道上（極角 θ = 90°），然後只讓它繞著 z 軸轉（改變角度 φ）。沿 z 軸量測（稱為「Z 基底」，英文是 Z basis，結果是 0 或 1），得到 0 的機率會跟著 φ 變嗎？如果不會，那 φ 到底有沒有物理意義？
+
+<div slot="answer">
+
+不會變：Z 基底永遠是 50%／50%。但是改沿 x 軸量測（「X 基底」，結果記成 + 或 −），得到 + 的機率就隨 φ 從 100%（φ = 0）變到 0%（φ = 180°）。
+φ 叫**相對相位**（relative phase），量得到。元件裡還有另一個角度 γ，叫**全域相位**（global phase）：不論沿哪條軸量，它都不改變任何機率。用下面的元件自己驗證。
+
+</div>
+
+</Predict>
+
+<Interactive presets={props.presets} stepper={props.stepper}>
+  <Widget client:load lang="zh" />
+</Interactive>
+
+<Tasks>
+
+<Task>
+
+符號說明：$|0\rangle$、$|1\rangle$ 這種寫法叫 ket，只是「狀態的名字」外面套一個括號，讀成「狀態 0」「狀態 1」。
+一般的狀態寫成 $c_0|0\rangle+c_1|1\rangle$：$c_0$、$c_1$ 是兩個複數，叫**振幅**（amplitude）；沿 z 軸量測時，得到 0 的機率是 $|c_0|^2$，得到 1 的機率是 $|c_1|^2$。這條規則叫 Born rule，畫面上標「精確機率」的數字都由它算出。球上的箭頭標成 $|\psi\rangle$，意思是「目前的狀態」。
+球的三條軸，兩端各有名字：z 軸是 $|0\rangle$（北極）與 $|1\rangle$（南極）；x 軸是 $|{+}\rangle=\tfrac{1}{\sqrt2}(|0\rangle+|1\rangle)$ 與 $|{-}\rangle=\tfrac{1}{\sqrt2}(|0\rangle-|1\rangle)$；y 軸是 $|{+i}\rangle=\tfrac{1}{\sqrt2}(|0\rangle+i|1\rangle)$ 與 $|{-i}\rangle=\tfrac{1}{\sqrt2}(|0\rangle-i|1\rangle)$。
+「在 Z／X／Y 基底（basis）量測」就是沿那一條軸量，結果只會是那條軸的兩端之一。
+
+把 θ 從 0 慢慢拉到 π（180°），並勾選「顯示正交態（球的正對面）」，球上會多一支標著 ⟂ 的虛線箭頭。
+
+<Expect>
+
+箭頭從北極 $|0\rangle$ 走到南極 $|1\rangle$，P(0) 從 1 連續降到 0，在赤道（θ = 90°）剛好 0.5。正交態（orthogonal state）永遠在球的**正對面**（夾角 180°），不是夾 90°。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+按預設情境「|−⟩，量 X（相對相位）」，然後把 φ 從 π（180°）拉回 0，同時在 Z 與 X 基底之間切換。
+
+<Expect>
+
+Z 基底一直是 0.5／0.5，看不出差別；X 基底 $|{+}\rangle$ 那根長條（也就是 P(+)）從 0 升到 1，符合赤道上的 $P(+)=\dfrac{1+\cos\varphi}{2}$。相對相位是量得到的，只是要選對基底。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+固定 θ、φ，只拉 γ（全域相位）。三個基底都切過去看一次。
+
+<Expect>
+
+兩個振幅的指針一起轉同樣的角度，顏色一起變；球上的點不動，三個基底的機率一個數字都沒變。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+按預設情境「|0⟩」回到 $|0\rangle$。按 H，再按 H。接著再從 $|0\rangle$ 開始：按 H、Z、H。
+
+<Expect>
+
+H 是繞 (x+z)/√2 這條對角軸轉 180°，連按兩次就回到起點 $|0\rangle$。H–Z–H 則停在 $|1\rangle$：Z 只改了相對相位（在赤道上轉半圈），Z 基底當下看不出來，但第二個 H 把這個相位差變成了量得到的 0／1 差別。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+按預設情境「|+⟩，量 Z」。取樣（sampling）次數選 100，按「取樣」；再把次數改成 10000，再按一次「取樣」。兩種次數各換幾個 seed 重抽幾次。
+
+<Expect>
+
+長條在 50% 附近起伏。取樣 100 次時偏差大約 ±5 個百分點，10000 次時大約 ±0.5 個百分點：標準誤差（standard error）是 $\sqrt{p(1-p)/N}$（$p$ 是精確機率，$N$ 是取樣次數），次數乘 100 倍、起伏只縮小 10 倍。同一個 seed 每次結果完全一樣。
+
+</Expect>
+
+</Task>
+
+</Tasks>
+
+<Analogy>
+
+通訊裡的 I/Q 基頻訊號用一個複數同時記錄振幅與相位。量子位元的兩個振幅也是複數，而**全域相位就像收發兩端共用的載波相位偏移**：沒有另一個參考可以比，就量不到；真正有意義的是兩個分量之間的相對相位。Bloch 球本身和描述偏振的 Poincaré 球是同一種幾何。
+
+<Limit>
+
+I/Q 樣本可以用 ADC 直接讀出完整的複數值，想讀幾次就讀幾次。量子位元量一次只回 **1 個位元**，而且狀態當場塌縮（collapse）到量測軸的兩端之一；θ 與 φ 只能靠「重新製備同一個狀態很多次」再統計才估得出來。另外，I/Q 平面上互相垂直的兩個方向是正交的，但 Bloch 球上要**正對面**的兩點才正交。
+
+</Limit>
+
+</Analogy>
+
+<Misconceptions>
+
+<Myth claim="Bloch 球上夾 90° 的兩個狀態互相正交。">
+
+正交（可以用一次量測完全區分）的兩個態在球上互為對蹠點，例如 $|0\rangle$ 與 $|1\rangle$、$|{+}\rangle$ 與 $|{-}\rangle$。夾 90° 的 $|0\rangle$ 與 $|{+}\rangle$ 重疊（overlap）機率是 1/2，無法用單次量測確定地分辨。
+
+</Myth>
+
+<Myth claim="相位量不到，所以不重要。">
+
+量不到的只有全域相位。相對相位影響在 X、Y 基底量到各個結果的機率，也決定後面幾頁會看到的干涉；量子演算法的威力幾乎都藏在相對相位裡。
+
+</Myth>
+
+<Myth claim="θ、φ 是連續的實數，所以一個量子位元存了無限多位元的資訊。">
+
+製備時確實需要連續參數，但一次量測只拿得回 1 個位元，而且量測會改變狀態。你在球上看到的那個點，是要重複很多次實驗才畫得出來的統計量。
+
+</Myth>
+
+</Misconceptions>
+
+<SelfCheck>
+
+<Q>
+
+$\tfrac{1}{\sqrt2}(|0\rangle-|1\rangle)$ 與 $\tfrac{1}{\sqrt2}(|1\rangle-|0\rangle)$ 是不同的物理狀態嗎？
+
+<A>
+
+相同。後者是前者乘上 −1，也就是全域相位 $e^{i\pi}$。兩者在 Bloch 球上是同一個點 $|{-}\rangle$，任何量測的機率都一樣。
+
+</A>
+
+</Q>
+
+<Q>
+
+$|{+}\rangle$ 與 $|{+i}\rangle$ 在 Z 基底都是 50／50。要用哪個基底才分得出來？只量一次，保證分得出來嗎？
+
+<A>
+
+用 X 基底：$|{+}\rangle$ 一定得到 +，$|{+i}\rangle$ 是 50／50（用 Y 基底則反過來）。量到 − 就能確定是 $|{+i}\rangle$；但量到 + 時兩者都有可能，所以沒有任何一次量測能**保證**分辨這兩個態：它們在球上只夾 90°、不正交，重疊機率是 1/2。
+
+</A>
+
+</Q>
+
+<Q>
+
+你想把 P(0) 估到 ±1 個百分點（一個標準誤差），P(0) 大約是 0.5。需要重複幾次？
+
+<A>
+
+$\sqrt{0.5\times0.5/N}=0.01$，所以 $N=2500$ 次。要再準 10 倍（±0.1 個百分點）需要 25 萬次。
+
+</A>
+
+</Q>
+
+</SelfCheck>
+
+<MathDetails>
+
+去掉全域相位後，任何單一量子位元的純態（pure state）可以寫成
+
+$$
+|\psi\rangle=\cos\frac\theta2\,|0\rangle+e^{i\varphi}\sin\frac\theta2\,|1\rangle,\qquad 0\le\theta\le\pi,\ 0\le\varphi<2\pi .
+$$
+
+元件另外保留全域相位：整個式子再乘上 $e^{i\gamma}$。對應的 Bloch 向量是 $\vec r=(\sin\theta\cos\varphi,\ \sin\theta\sin\varphi,\ \cos\theta)$，與 $\gamma$ 無關。注意態裡面是 $\theta/2$：球上轉 180° 才到正交態。
+
+沿單位向量 $\hat m$ 的軸量測（結果記為 ±）：
+
+$$
+P(\pm)=\frac{1\pm\vec r\cdot\hat m}{2}.
+$$
+
+Z 基底取 $\hat m=\hat z$ 得 $P(0)=\cos^2\frac\theta2$；X 基底得 $P(+)=\dfrac{1+\sin\theta\cos\varphi}{2}$；Y 基底得 $P(+i)=\dfrac{1+\sin\theta\sin\varphi}{2}$。
+
+本站的旋轉閘定義為 $R_{\hat n}(\alpha)=e^{-i\alpha\,\hat n\cdot\vec\sigma/2}$（$\vec\sigma=(X,Y,Z)$ 是三個 Pauli 矩陣，也就是 X、Y、Z 閘的 2×2 矩陣），它讓 Bloch 向量繞單位向量 $\hat n$ 依右手定則轉 $\alpha$。
+常見的閘都是旋轉再乘上一個全域相位：$X=i\,R_x(\pi)$、$Y=i\,R_y(\pi)$、$Z=i\,R_z(\pi)$、$S=e^{i\pi/4}R_z(\pi/2)$、$T=e^{i\pi/8}R_z(\pi/4)$、$H=i\,R_{(\hat x+\hat z)/\sqrt2}(\pi)$。
+
+兩個純態的重疊（$\langle\psi_1|\psi_2\rangle$ 是兩個狀態向量的內積）：$|\langle\psi_1|\psi_2\rangle|^2=\dfrac{1+\vec r_1\cdot\vec r_2}{2}$，所以正交 ⇔ $\vec r_1=-\vec r_2$。
+
+適用範圍：以上都是理想的純態與理想的投影量測（projective measurement），沒有雜訊。有雜訊時 Bloch 向量會縮到球內（混合態，mixed state），之後的主題會用到。
+
+</MathDetails>
+
+<References>
+
+- M. A. Nielsen、I. L. Chuang，*Quantum Computation and Quantum Information*（10th Anniversary Edition，Cambridge University Press，2010），§1.2、§1.3.1、§2.2.7、§4.2。[doi:10.1017/CBO9780511976667](https://doi.org/10.1017/CBO9780511976667)
+- F. Bloch，"Nuclear Induction"，Phys. Rev. **70**, 460–474 (1946)。[doi:10.1103/PhysRev.70.460](https://doi.org/10.1103/PhysRev.70.460)（Bloch 向量的由來）
+- R. P. Feynman、F. L. Vernon、R. W. Hellwarth，"Geometrical Representation of the Schrödinger Equation for Solving Maser Problems"，J. Appl. Phys. **28**, 49–52 (1957)。[doi:10.1063/1.1722572](https://doi.org/10.1063/1.1722572)（任何二能階系統都能用這個幾何圖像）
+
+</References>

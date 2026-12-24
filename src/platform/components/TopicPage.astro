@@ -1,0 +1,45 @@
+---
+import Base from '../Base.astro';
+import { href, langFromUrl, ui } from '../i18n';
+import { type Topic, topics } from '../registry';
+import A from './A.astro';
+import Analogy from './Analogy.astro';
+import Expect from './Expect.astro';
+import Goal from './Goal.astro';
+import Interactive from './Interactive.astro';
+import Limit from './Limit.astro';
+import MathDetails from './MathDetails.astro';
+import Misconceptions from './Misconceptions.astro';
+import Myth from './Myth.astro';
+import Predict from './Predict.astro';
+import Q from './Q.astro';
+import References from './References.astro';
+import SelfCheck from './SelfCheck.astro';
+import Task from './Task.astro';
+import Tasks from './Tasks.astro';
+
+interface Props {
+  topic: Topic;
+}
+const { topic } = Astro.props;
+const lang = langFromUrl(Astro.url);
+const { Content } = await topic.load(lang);
+const idx = topics.indexOf(topic);
+const prev = topics[idx - 1];
+const next = topics[idx + 1];
+const components = { Goal, Predict, Interactive, Tasks, Task, Expect, Analogy, Limit, Misconceptions, Myth, SelfCheck, Q, A, MathDetails, References };
+---
+
+<Base title={topic.meta.title[lang]} description={topic.meta.summary[lang]}>
+  <article>
+    <header class="topic-head">
+      <div class="crumb">{String(topic.meta.order).padStart(2, '0')} · {ui[topic.meta.level][lang]}</div>
+      <h1>{topic.meta.title[lang]}</h1>
+    </header>
+    <Content components={components} presets={topic.presets} stepper={topic.meta.stepper ?? false} />
+    <nav class="topic-nav" aria-label="topics">
+      {prev ? <a class="btn" href={href(lang, `topics/${prev.meta.id}/`)}>← {prev.meta.title[lang]}</a> : <span />}
+      {next ? <a class="btn" href={href(lang, `topics/${next.meta.id}/`)}>{next.meta.title[lang]} →</a> : <span />}
+    </nav>
+  </article>
+</Base>

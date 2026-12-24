@@ -1,0 +1,220 @@
+import Widget from './Widget.tsx';
+
+> Terminology: on this site "ECC" means Error Correction Code only. Elliptic-curve schemes are written ECDSA or ECDH.
+
+<Goal>
+
+The quantum Fourier transform (QFT) turns a period into peaks in the measurement outcomes; Shor's algorithm uses it to find the period $r$ of $a^x \bmod N$ (the remainder of $a^x$ divided by $N$), and everything else in the factoring is classical number theory.
+
+</Goal>
+
+<Predict>
+
+An array of length 64 holds a 1 in every 8th cell and 0 elsewhere. Take its 64-point Fourier transform: which bins are non-zero? What changes if the 1s sit in every 6th cell instead (64 is not a multiple of 6)?
+
+<div slot="answer">
+
+Every 8th cell: only bins 0, 8, 16, …, 56 are non-zero — eight lines of equal height. Every 6th cell: the lines want to sit at multiples of $64/6\approx10.67$. Only 0 and 32 are integer bins; the other four (10.67, 21.33, 42.67, 53.33) are not, so their energy leaks into the neighbours. That is FFT spectral leakage. The QFT applies the same transform to amplitudes; the difference is that you **cannot read the spectrum out** — one measurement returns a single bin.
+
+</div>
+
+</Predict>
+
+<Interactive presets={props.presets} stepper={props.stepper}>
+  <Widget client:load lang="en" />
+</Interactive>
+
+<Tasks>
+
+<Task>
+
+Notation: $|x\rangle$ reads "the state in which the register holds x"; $t$ qubits have $Q=2^t$ such states. Open the preset "QFT: r divides 2^t". Move x₀, then set r to 16.
+
+<Expect>
+
+The input has 8 teeth (one every 8 cells); the output has exactly 8 peaks at y = 0, 8, …, 56, each 0.125 = 1/r, with 100% of the probability on the ideal positions. Moving x₀ shifts the upper chart and leaves the lower one untouched. With r = 16 there are 16 peaks spaced Q/r = 4 apart: **a longer period gives denser peaks**.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Open the preset "QFT: leakage" (t = 6, r = 6). Then raise t to 10.
+
+<Expect>
+
+The ideal positions 10.67, 21.33, … are not integers, so the peaks land on y = 11, 21, … and broaden: their height is only 0.1150 (below 1/r = 0.1667); only y = 0 and 32 sit exactly on integer bins and reach 0.1719. 90.8% of the probability lies within ±1 bin of an ideal position. At t = 10 that figure is still 90.3%: a larger register does not remove leakage, but y/Q now pins down k/r more finely, which the Shor walkthrough relies on to recover r from y/Q.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Notation: $a \bmod N$ is the remainder of a divided by N; $a\equiv b \pmod N$ means equal remainders; gcd is the greatest common divisor. Open the preset "Shor: N=15, a=7" and step with →. At step 3 press "Measure once" twice (seed = 1), going on to step 4 after each.
+
+<Expect>
+
+gcd(7, 15) = 1; f(x) = 1, 7, 4, 13 repeats, so r = 4; the distribution has just four bars at y = 0, 64, 128, 192, each 0.25. The first shot gives y = 128: the continued-fraction step (step 4) turns 128/256 into 1/2, whose denominator is the guess r′ = 2 for r; but 7² mod 15 = 4 ≠ 1 — failed. The second gives y = 64: 64/256 = 1/4, r′ = 4, and 7⁴ mod 15 = 1 — the check passes. A single run yields the true r with probability 50%. Finally 7² = 49 ≡ 4, gcd(3, 15) = 3, gcd(5, 15) = 5.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Open the preset "Shor: N=15, a=14 (fails)". Then look at the verdicts of all a on the right; switch to N = 21 and click a = 4.
+
+<Expect>
+
+a = 14: r = 2, 14¹ = 14 ≡ −1 (mod 15), gcd(13, 15) = 1 and gcd(15, 15) = 15 — trivial factors only. Of the 13 choices of a for N = 15, 6 succeed, 6 give a factor by gcd alone and 1 fails. N = 21, a = 4: r = 3 is odd, which also fails; of 19 choices, 6 succeed, 8 are gcd shortcuts, 3 are ≡ −1 and 2 have odd r.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Open the preset "Shor: N=21, a=2 distribution", step on and measure twice (seed = 1). Finally go back to step 4 and lower t from 10 to 5.
+
+<Expect>
+
+The chart labels the six peaks s = 0…5; their ideal positions are s·Q/r. Q = 1024 and Q/r = 170.67 is not an integer, so the four peaks s = 1, 2, 4, 5 leak (height only 0.1140); y = 0 and 512 sit exactly on integer bins and keep a height of about 1/6. In total 90.3% of the probability lies within ±1 of an ideal position. The first shot gives y = 512: 3/6 reduces to 1/2, r′ = 2, 2² = 4 ≠ 1 — failed. The second gives y = 171: the convergents (the fractions obtained by cutting the continued fraction off after each term) are 0/1, 1/5, 1/6, 85/509, 171/1024; take the last one with denominator &lt; 21, which is 1/6, and 2⁶ = 64 ≡ 1 passes. A single run yields the true r with probability only 32.7%. Finish: 2³ = 8, gcd(7, 21) = 7, gcd(9, 21) = 3. At t = 5, Q = 32 &lt; N² = 441: the last convergent with denominator &lt; N is no longer guaranteed to be s/r, and the probability that a single run yields the true r drops to 0%.
+
+</Expect>
+
+</Task>
+
+</Tasks>
+
+<Analogy>
+
+The QFT is an FFT applied to amplitudes, and this widget is a spectrum analyser. A signal of period r gives spectral lines at multiples of $Q/r$; when the window does not hold a whole number of periods you get leakage, just as on an oscilloscope's FFT view.
+
+<Limit>
+
+An FFT hands you the whole spectrum. The QFT leaves the spectrum in the amplitudes: one measurement returns **one** frequency bin, drawn with probability |amplitude|², and the state collapses. So the algorithm has to be designed so that a single sample is already useful — in Shor's case, landing on peak number s gives r back through continued fractions whenever s and r share no factor larger than 1; any other peak means another run. The costs are not directly comparable either: the QFT takes $O(t^2)$ gates on t qubits, while an FFT of $2^t$ points takes $O(t\,2^t)$ operations — but that gap does not buy a faster spectrum: the input must first be prepared as a quantum state, and the output can only be sampled, not read out. It is not a faster FFT for signal processing.
+
+</Limit>
+
+</Analogy>
+
+<Misconceptions>
+
+<Myth claim="Shor's algorithm tries all divisors at once.">
+
+No step tries any divisor. The quantum part does one thing: it finds the period r of $a^x \bmod N$ by interference — wrong frequencies cancel, right ones add up. Turning r into factors is a classical gcd; and as this page shows, a bad a or an unlucky y fails and must be repeated.
+
+</Myth>
+
+<Myth claim="Quantum devices have factored 15 or 21, so RSA is about to fall.">
+
+Those are toy sizes; this page can be done with pen and paper. The real obstacle is the second bill below: many error-corrected logical qubits. This site makes no timeline predictions and only cites dated literature.
+
+</Myth>
+
+<Myth claim="The QFT is faster than the FFT, so it can speed up signal processing.">
+
+The QFT's input must first be prepared as a quantum state, and its output can only be sampled, never read out in full. It is useful when the answer sits in the positions of a few peaks, as in period finding.
+
+</Myth>
+
+</Misconceptions>
+
+<SelfCheck>
+
+<Q>
+
+A comb of period r = 16 on t = 6 qubits goes through the QFT. Which outcomes y are possible, and with what probability?
+
+<A>
+
+Q = 64, Q/r = 4 and r divides Q: y = 0, 4, 8, …, 60 — sixteen outcomes, each with probability 1/16. Check it in the widget with t = 6, r = 16.
+
+</A>
+
+</Q>
+
+<Q>
+
+N = 15, a = 7, t = 8. You measure y = 192. Which r′ do continued fractions give, and is it right?
+
+<A>
+
+192/256 = 3/4, so r′ = 4. Check: 7⁴ = 2401 = 15 × 160 + 1, remainder 1 — correct. (Had you measured y = 128, then 128/256 = 2/4 = 1/2 would give only r′ = 2.)
+
+</A>
+
+</Q>
+
+<Q>
+
+For N = 21, a = 5 the order (the period of aˣ mod N) is r = 6. Why can this a not factor 21?
+
+<A>
+
+5³ = 125 = 5 × 21 + 20, so $a^{r/2}\equiv 20\equiv-1 \pmod{21}$. Then $a^{r/2}+1$ is a multiple of 21 and gcd(21, 21) = 21; on the other side gcd(19, 21) = 1. Both are trivial, so another a is needed.
+
+</A>
+
+</Q>
+
+</SelfCheck>
+
+<div class="card prose">
+
+<h2>Two bills</h2>
+
+**The first bill goes to the whole world.** RSA rests on factoring being hard; ECDSA and ECDH rest on discrete logarithms being hard. On a large fault-tolerant quantum computer, Shor's algorithm solves both in polynomial time, so public-key cryptography has to move to post-quantum cryptography (PQC). PQC means classical algorithms on classical hardware; it is not quantum key distribution (QKD). For the transition plan see [NIST IR 8547](https://doi.org/10.6028/NIST.IR.8547) (final, October 2026); for the standards themselves see [FIPS 203](https://doi.org/10.6028/NIST.FIPS.203), [FIPS 204](https://doi.org/10.6028/NIST.FIPS.204) and [FIPS 205](https://doi.org/10.6028/NIST.FIPS.205) (read the documents for parameters; this site quotes no sizes).
+
+**The second bill goes to the quantum computer itself.** This page factors 15 and 21. Running Shor at cryptographic sizes needs a large number of **logical qubits**, each built by quantum error correction from many more noisy **physical qubits**. Two dated resource estimates follow; they are those authors' estimates under their assumptions, not predictions by this site:
+
+- Gidney and Ekerå (published 2021, first posted 2019): factoring a 2048-bit RSA integer takes 20 million noisy **physical** qubits and 8 hours.
+- Gidney (May 2025, preprint): the same task with fewer than one million noisy **physical** qubits, in under a week.
+
+Both figures count physical qubits, not logical ones. Both estimates rest on hardware assumptions that the authors spell out (qubits laid out on a planar grid and interacting only with their neighbours, with a fixed gate error rate and operation speed; see the papers for the values), and the later one keeps the assumptions of the earlier one.
+
+What has actually been demonstrated on hardware is tiny; an early example is factoring 15 with nuclear magnetic resonance in 2001 (Vandersypen et al.). This site does not predict when factoring integers of cryptographic size becomes possible.
+
+</div>
+
+<MathDetails>
+
+**QFT** ($Q=2^t$): $\mathrm{QFT}\,|j\rangle=\frac{1}{\sqrt Q}\sum_{k=0}^{Q-1}e^{2\pi i jk/Q}|k\rangle$. The exponent is positive and the sum is divided by $\sqrt Q$; an engineering FFT usually has a negative exponent and no such factor. The two differ only in frequency direction and scale, and for the comb inputs of this page (real numbers) $P(y)$ is the same. The circuit uses $t(t+1)/2$ gates (H and controlled-phase) plus $\lfloor t/2\rfloor$ swaps.
+
+**Comb input**: $\frac{1}{\sqrt M}\sum_{j=0}^{M-1}|x_0+jr\rangle$ with $M=\lceil (Q-x_0)/r\rceil$. Output probability
+
+$$
+P(y)=\frac{1}{QM}\,\frac{\sin^2(\pi M r y/Q)}{\sin^2(\pi r y/Q)\vphantom{\Big(}}\qquad(\text{take } M/Q \text{ where the denominator is } 0).
+$$
+
+Exact for every $t$, $r$, $x_0$. The offset $x_0$ enters only through $M$: while $M$ is unchanged, $P(y)$ is unchanged. If $r\mid Q$ then $P(y)=1/r$ at $y=kQ/r$ and zero elsewhere.
+
+**Order-finding distribution**: after discarding the second register, the first is a mixture of the combs with offsets $x_0=0,\dots,r-1$, with weights $M_{x_0}/Q$ (equal only when $r$ divides $Q$),
+
+$$
+P(y)=\frac{1}{Q^2}\sum_{x_0=0}^{r-1}\frac{\sin^2(\pi M_{x_0} r y/Q)}{\sin^2(\pi r y/Q)\vphantom{\Big(}},\qquad M_{x_0}=\Big\lceil\frac{Q-x_0}{r}\Big\rceil .
+$$
+
+Terms with a zero denominator count as $M_{x_0}^2$. Validity: ideal modular exponentiation and no noise; under that premise it is exact for every $t$. **This page does not simulate the modular-exponentiation circuit**; $a^x \bmod N$ is computed classically.
+
+**Continued fractions**: if $|y/Q-s/r|\le\frac{1}{2r^2}$, then $s/r$ (in lowest terms) is one of the convergents of $y/Q$. When $Q\ge N^2$ and $y$ is the integer nearest to $sQ/r$, the last convergent with denominator $<N$ is guaranteed to be that one; with $Q<N^2$, or a $y$ that is not on a peak, there is no such guarantee. Reducing the fraction removes any common factor of $s$ and $r$, so you may get only a divisor of $r$; $y=0$ carries no information. Both cases are caught by checking $a^{r'}\equiv1$ and repeating. A passed check only proves that $r$ divides $r'$: without the guarantee above, $r'$ can also be a multiple of $r$.
+
+**Factors**: if $r$ is even and $a^{r/2}\not\equiv-1 \pmod N$, then $\gcd(a^{r/2}\pm1,\,N)$ are non-trivial factors, because $N$ divides $(a^{r/2}-1)(a^{r/2}+1)$ but neither term.
+
+</MathDetails>
+
+<References>
+
+- M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information* (10th Anniversary Edition, Cambridge University Press, 2010), §5.1 (QFT), §5.2 (phase estimation), §5.3 (order finding and factoring), §5.4.1 (period finding). [doi:10.1017/CBO9780511976667](https://doi.org/10.1017/CBO9780511976667)
+- P. W. Shor, "Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer", SIAM J. Comput. **26**, 1484–1509 (1997). [doi:10.1137/S0097539795293172](https://doi.org/10.1137/S0097539795293172)
+- D. Coppersmith, "An approximate Fourier transform useful in quantum factoring" (1994 internal report). [arXiv:quant-ph/0201067](https://arxiv.org/abs/quant-ph/0201067)
+- A. Ekert and R. Jozsa, "Quantum computation and Shor's factoring algorithm", Rev. Mod. Phys. **68**, 733–753 (1996). [doi:10.1103/RevModPhys.68.733](https://doi.org/10.1103/RevModPhys.68.733) (review)
+- L. M. K. Vandersypen et al., "Experimental realization of Shor's quantum factoring algorithm using nuclear magnetic resonance", Nature **414**, 883–887 (2001). [doi:10.1038/414883a](https://doi.org/10.1038/414883a) (factored 15)
+- C. Gidney and M. Ekerå, "How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits", Quantum **5**, 433 (2021). [doi:10.22331/q-2021-04-15-433](https://doi.org/10.22331/q-2021-04-15-433) (a 2021 resource estimate)
+- C. Gidney, "How to factor 2048 bit RSA integers with less than a million noisy qubits", [arXiv:2505.15917](https://arxiv.org/abs/2505.15917) (preprint, May 2025)
+- NIST IR 8547, "Transition to Post-Quantum Cryptography Standards" (final, October 2026). [doi:10.6028/NIST.IR.8547](https://doi.org/10.6028/NIST.IR.8547)
+- NIST FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), 13 August 2024. [FIPS 203](https://doi.org/10.6028/NIST.FIPS.203), [FIPS 204](https://doi.org/10.6028/NIST.FIPS.204), [FIPS 205](https://doi.org/10.6028/NIST.FIPS.205)
+
+</References>

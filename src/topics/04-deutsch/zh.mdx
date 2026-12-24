@@ -1,0 +1,185 @@
+import Widget from './Widget.tsx';
+
+<Goal>
+
+Deutsch 演算法只呼叫黑盒子（oracle）一次，就能判斷一個 1 位元函數是常數（constant，$f(0)=f(1)$）還是平衡（balanced，$f(0)\ne f(1)$）。重點不是省下那一次查詢，而是看懂兩個之後一再出現的機制：**相位回踢（phase kickback）**與**干涉（interference）**。
+
+</Goal>
+
+<Predict>
+
+黑盒子裡有一個函數 $f$：輸入 1 個位元、輸出 1 個位元。想知道 $f(0)$ 與 $f(1)$ 是否相等，古典電路要問它幾次？量子電路只問一次、最後也只量出 1 個位元，那它到底有沒有讀到 $f(0)$ 與 $f(1)$？
+
+<div slot="answer">
+
+古典要問 2 次：只看過一個輸出時，常數與平衡各有一個候選函數符合。量子電路問 1 次就夠，但它**沒有**讀到 $f(0)$ 或 $f(1)$，只得到 $f(0)\oplus f(1)$（$\oplus$ 是 XOR）這一個位元：相等是 0，不相等是 1。
+
+</div>
+
+</Predict>
+
+<Interactive presets={props.presets} stepper={props.stepper}>
+  <Widget client:load lang="zh" />
+</Interactive>
+
+<Tasks>
+
+<Task>
+
+符號說明：$|q_0q_1\rangle$ 是兩顆量子位元的狀態名稱，左邊那位是上面的線 q0；$|{+}\rangle$、$|{-}\rangle$ 是 $|0\rangle$ 與 $|1\rangle$ 等量疊加，差別只在 $|1\rangle$ 前面是 + 還是 −；電路裡的 U_f 就是黑盒子，⊗ 表示兩顆量子位元各自的狀態並排。
+選 $f(x)=0$，按 → 走到步驟 2。
+
+<Expect>
+
+四根振幅長條一樣高（都是 0.5），其中 $|01\rangle$、$|11\rangle$ 是青色（相位 π，也就是 −1）。量測面板顯示 P(q0 = 0) = P(q0 = 1) = 0.5。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+按預設情境「Phase kickback 的瞬間」（$f(x)=x$，步驟 3），用 ← 與 → 在步驟 2、3 之間來回比較。
+
+<Expect>
+
+只有 $|10\rangle$、$|11\rangle$ 兩根變色：振幅從 (+0.5, −0.5, +0.5, −0.5) 變成 (+0.5, −0.5, −0.5, +0.5)。分支表裡 x = 1 那列的符號變成 −，q1 仍寫著 $|{-}\rangle$，q0 的 Bloch 箭頭從 $|{+}\rangle$ 翻到 $|{-}\rangle$。此時 P(q0) 還是 0.5／0.5。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+改選 $f(x)=1$，同樣比較步驟 2 與 3，再走到步驟 4。
+
+<Expect>
+
+步驟 3 四根長條**全部**變號，但 Bloch 箭頭完全不動：兩個分支一起乘 −1 只是全域相位。步驟 4 的狀態是 −0.707 $|00\rangle$ + 0.707 $|01\rangle$，P(q0 = 0) = 1，和 $f(x)=0$ 的結果相同。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+選 $f(x)=\text{NOT }x$，在「古典對照」翻開 f(0) 那張卡，讀完說明後再翻另一張。
+
+<Expect>
+
+翻一張後看到 f(0) = 1，查詢次數是 1，說明列出仍符合的兩個候選：「f(x) = 1」（常數）與「f(x) = NOT x」（平衡）。翻第二張後次數變 2 才確定是平衡。量子電路那一列始終是 1。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+四個函數各走到步驟 5（停在步驟 5 直接切換函數即可；按 R 回到步驟 0）。
+
+<Expect>
+
+$f(x)=0$ 與 $f(x)=1$ 都量到 q0 = 0（常數）；$f(x)=x$ 與 $f(x)=\text{NOT }x$ 都量到 q0 = 1（平衡），機率都是 1.000。兩個常數函數的量測結果一模一樣：演算法分不出是哪一個。
+
+</Expect>
+
+</Task>
+
+</Tasks>
+
+<Analogy>
+
+把 $f$ 想成一顆待測的 1 位元組合邏輯。一般的 test bench 要分別打入 0 和 1、讀兩次輸出再比較。Deutsch 的做法像**差動量測**：不去讀兩個單端的值，而是直接讀「兩個響應的差」，共同的部分（兩個分支一起乘的 −1）自動抵銷，只留下差異，而且答案是從**輸入線**上讀回來的。
+
+<Limit>
+
+真正的差動探棒相減的是兩個實際存在的電壓。要有 $f(0)$ 和 $f(1)$ 可以相減，得準備兩份電路、分別輸入 0 和 1（或讓同一份先後各跑一次，並記住第一次的結果），$f$ 還是被計算了兩次；這裡黑盒子只被呼叫一次，輸入是疊加態。而且你只拿得到 XOR 這 1 個位元，$f(0)$、$f(1)$ 各是多少永遠讀不出來。省下的也只是「2 次變 1 次」，這是教學用的最小例子，不是實用的加速。
+
+</Limit>
+
+</Analogy>
+
+<Misconceptions>
+
+<Myth claim="黑盒子同時算出 f(0) 和 f(1)，所以我們一次讀到兩個值。">
+
+量測只回 1 個位元。疊加態經過黑盒子後確實兩個分支都帶著 $f$ 的痕跡，但直接量只會隨機得到其中一個分支。演算法靠最後的 H 讓兩個分支干涉，換到的是一個**整體性質** $f(0)\oplus f(1)$，代價是放棄個別的值。
+
+</Myth>
+
+<Myth claim="黑盒子把答案寫在目標量子位元 q1 上。">
+
+目標是 $|0\rangle$ 或 $|1\rangle$ 時確實如此。但這裡目標是 $|{-}\rangle$，被翻轉後只多一個 −1，自己的狀態不變；這個 −1 記在輸入 q0 的那個分支上，只有一個分支被翻轉時，它就是兩個分支之間的相對相位。最後量的是 q0，q1 從頭到尾不用量。
+
+</Myth>
+
+</Misconceptions>
+
+<SelfCheck>
+
+<Q>
+
+如果省略步驟 1 的 X，讓目標 q1 以 $|{+}\rangle$ 進入黑盒子，會發生什麼事？
+
+<A>
+
+$|{+}\rangle$ 被 X 作用後完全不變（連 −1 都沒有），所以四種 $f$ 都不留下任何相位，q0 永遠量到 0。相位回踢需要目標處在「被翻轉會多一個 −1」的狀態，也就是 $|{-}\rangle$。
+
+</A>
+
+</Q>
+
+<Q>
+
+$f(x)=x$ 與 $f(x)=\text{NOT }x$ 在步驟 3 之後的狀態差在哪裡？量得出來嗎？
+
+<A>
+
+兩者只差整體的 −1（全域相位）：一個是 $|{-}\rangle|{-}\rangle$，另一個是 $-|{-}\rangle|{-}\rangle$。全域相位任何量測都量不到，所以演算法分不出這兩個函數，只知道它們都是平衡。
+
+</A>
+
+</Q>
+
+<Q>
+
+為什麼最後一步的機率可以標成「精確」而且不需要取樣？
+
+<A>
+
+理想電路下，最後的 H 讓其中一個結果的兩條路徑完全相消，機率恰好是 0 或 1，每次執行都得到同一個位元。真實硬體有雜訊時就不再是恰好 1，那時才需要重複量測取多數。
+
+</A>
+
+</Q>
+
+</SelfCheck>
+
+<MathDetails>
+
+黑盒子定義為 $U_f|x\rangle|y\rangle=|x\rangle|y\oplus f(x)\rangle$，$x$ 在 q0、$y$ 在 q1。把目標放在 $|{-}\rangle=(|0\rangle-|1\rangle)/\sqrt2$：
+
+$$
+U_f|x\rangle|{-}\rangle=|x\rangle\,\frac{|f(x)\rangle-|1\oplus f(x)\rangle}{\sqrt2}=(-1)^{f(x)}\,|x\rangle|{-}\rangle .
+$$
+
+這就是相位回踢。逐步的狀態（$\otimes$ 表示兩顆各自的狀態並排；$X_1$、$H_0$ 的下標是閘作用的量子位元編號）：
+
+$$
+|00\rangle\ \xrightarrow{X_1}\ |01\rangle\ \xrightarrow{H\otimes H}\ |{+}\rangle|{-}\rangle\ \xrightarrow{U_f}\ \frac{(-1)^{f(0)}|0\rangle+(-1)^{f(1)}|1\rangle}{\sqrt2}\otimes|{-}\rangle\ \xrightarrow{H_0}\ (-1)^{f(0)}\,|f(0)\oplus f(1)\rangle\otimes|{-}\rangle .
+$$
+
+量測 q0 得到 $f(0)\oplus f(1)$ 的機率是 1。四種黑盒子的實作：$f=0$ 不放閘；$f=1$ 在 q1 放 X；$f(x)=x$ 是 CNOT（q0 控制、q1 目標）；$f(x)=\text{NOT }x$ 是 CNOT 之後在 q1 再放 X。
+
+適用範圍：理想閘、無雜訊、理想量測。「古典 2 次、量子 1 次」比較的是呼叫黑盒子的次數（query complexity），不是執行時間。Deutsch 1985 年的原始版本只有一半的機率得到答案；這裡是後來改良的確定性版本。
+
+</MathDetails>
+
+<References>
+
+- M. A. Nielsen、I. L. Chuang，*Quantum Computation and Quantum Information*（10th Anniversary Edition，Cambridge University Press，2010），§1.4.2、§1.4.3、§1.4.4。[doi:10.1017/CBO9780511976667](https://doi.org/10.1017/CBO9780511976667)
+- D. Deutsch，"Quantum theory, the Church–Turing principle and the universal quantum computer"，Proc. R. Soc. Lond. A **400**, 97–117 (1985)。[doi:10.1098/rspa.1985.0070](https://doi.org/10.1098/rspa.1985.0070)（原始的機率性版本）
+- D. Deutsch、R. Jozsa，"Rapid solution of problems by quantum computation"，Proc. R. Soc. Lond. A **439**, 553–558 (1992)。[doi:10.1098/rspa.1992.0167](https://doi.org/10.1098/rspa.1992.0167)（推廣到 n 位元輸入）
+- R. Cleve、A. Ekert、C. Macchiavello、M. Mosca，"Quantum algorithms revisited"，Proc. R. Soc. Lond. A **454**, 339–354 (1998)。[doi:10.1098/rspa.1998.0164](https://doi.org/10.1098/rspa.1998.0164)（現行的單次查詢、確定性寫法）
+
+</References>

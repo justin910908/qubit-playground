@@ -1,0 +1,45 @@
+---
+import Base from '../Base.astro';
+import { SITE_NAME, href, langFromUrl, ui } from '../i18n';
+import { topics } from '../registry';
+const lang = langFromUrl(Astro.url);
+---
+
+<Base>
+  <section class="hero">
+    <h1>{SITE_NAME}</h1>
+    <p class="lead">{ui.tagline[lang]}</p>
+    <slot />
+  </section>
+  <div class="filters" role="group" aria-label={ui.topics[lang]}>
+    <button class="chip" type="button" data-filter="all" aria-pressed="true">{ui.all[lang]}</button>
+    <button class="chip" type="button" data-filter="basic" aria-pressed="false">{ui.basic[lang]}</button>
+    <button class="chip" type="button" data-filter="advanced" aria-pressed="false">{ui.advanced[lang]}</button>
+  </div>
+  <ul class="topic-grid">
+    {
+      topics.map((t) => (
+        <li data-level={t.meta.level}>
+          <a class="topic-card" href={href(lang, `topics/${t.meta.id}/`)}>
+            <span class="num">{String(t.meta.order).padStart(2, '0')}</span>
+            <h2>{t.meta.title[lang]}</h2>
+            <p>{t.meta.summary[lang]}</p>
+            <span class:list={['tag', t.meta.level]}>{ui[t.meta.level][lang]}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Base>
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
+  chips.forEach((chip) =>
+    chip.addEventListener('click', () => {
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      const f = chip.dataset['filter'];
+      document.querySelectorAll<HTMLElement>('.topic-grid > li').forEach((li) => {
+        li.hidden = f !== 'all' && li.dataset['level'] !== f;
+      });
+    }),
+  );
+</script>

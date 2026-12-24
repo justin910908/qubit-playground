@@ -1,0 +1,64 @@
+---
+import { AUTHOR, REPO_URL, asset } from '../i18n';
+---
+
+<section class="hero"><h1>About &amp; conventions</h1></section>
+<div class="prose">
+  <h2>What this site is</h2>
+  <p>
+    Qubit Playground is interactive teaching material for quantum computing. Each topic is one page built around a simulation
+    you can operate: move a parameter, watch the result, fix your intuition. The text is deliberately short; readers who want depth
+    should follow the sources at the end of each page.
+  </p>
+  <p>Every page has the same structure: a one-sentence goal, a prediction, the widget, guided tasks, an analogy for engineers (and where it breaks), common misconceptions, a self-check, math details, and sources.</p>
+
+  <h2>Site-wide conventions</h2>
+  <ul>
+    <li>Qubit ordering follows Nielsen &amp; Chuang: the top wire of a circuit is q0, the leftmost bit of the ket.</li>
+    <li>Rotation gates: R<sub>z</sub>(θ) = exp(−iθZ/2), likewise R<sub>x</sub>, R<sub>y</sub>; on the Bloch sphere this is a right-handed rotation by θ about that axis.</li>
+    <li>Every quantum measurement probability comes from the Born rule. Displays always say whether you are looking at an exact probability, a sampled result or a formula value (for example a thermal occupation or the success rate of a classical search); sampling uses a seedable generator, and the same seed gives the same result.</li>
+    <li>A Bloch sphere represents a single qubit. For entangled states only the reduced states are shown.</li>
+    <li>Frequency f (Hz) and angular frequency ω = 2πf are kept apart; energies quoted as E/h carry their unit.</li>
+    <li>Every approximation states its range of validity.</li>
+  </ul>
+
+  <h2>Terminology</h2>
+  <ul>
+    <li><strong>On this site "ECC" means Error Correction Code only.</strong> Elliptic-curve cryptography is written ECDSA, ECDH or in full, never "ECC".</li>
+    <li>Physical qubits and logical qubits are always distinguished.</li>
+    <li>PQC (post-quantum cryptography) is cryptography that runs on classical hardware; it is not QKD (quantum key distribution).</li>
+    <li>The site never says a quantum computer "tries all answers at once", and makes no predictions about quantum-computer timelines; resource estimates are quoted only from dated literature, with the year.</li>
+  </ul>
+
+  <h2>How correctness is checked</h2>
+  <p>
+    The simulation core is a standalone pure library with four layers of checks: a fixed list of golden cases (tests/golden.test.ts in the
+    source), closed forms cross-checked against brute-force simulation, case-by-case comparison of random circuits against Qiskit
+    (pinned version), and an independently written program that computed the answers to a separate set of 100 cases, which are compared one by one
+    with this site's simulation core. That program was produced by an automated
+    agent that was given only the physics specification (docs/physics.md) and the inputs of these cases, never this code; this layer is not a human review, and
+    human review of the physics is tracked in <a href={`${REPO_URL}/blob/main/NEEDS_REVIEW.md`}>NEEDS_REVIEW.md</a> (in Chinese).
+    Formulas, assumptions and sources are in <a href={`${REPO_URL}/blob/main/docs/physics.md`}>docs/physics.md</a> (in Chinese); hand-checkable cases are in <a href={`${REPO_URL}/blob/main/VERIFICATION.md`}>VERIFICATION.md</a> (in Chinese). Found a mistake? Please open a <a href={`${REPO_URL}/issues`}>GitHub issue</a>.
+  </p>
+
+  <h2>Lecture mode</h2>
+  <ul>
+    <li>The button at the top right of each widget (or the <kbd>F</kbd> key) enters fullscreen with text enlarged for a projector.</li>
+    <li>Widget state lives in the URL: set things up, press "Copy link to this state", and you have a prepared scenario. Each page also ships a few presets.</li>
+    <li>
+      Step-through topics accept the keyboard: <kbd>→</kbd> next, <kbd>←</kbd> back, <kbd>R</kbd> back to start (not while you are typing in an input field).
+      In fullscreen the keys of a presenter clicker work too: <kbd>Space</kbd> or <kbd>Page Down</kbd> next, <kbd>Page Up</kbd> back, <kbd>Home</kbd> back to start;
+      outside fullscreen these keys scroll the page as usual.
+    </li>
+    <li>After one online visit the site works offline.</li>
+  </ul>
+
+  <h2>Privacy and licence</h2>
+  <p>A purely static site: no backend, no login, no personal data, no tracking analytics, no external resources. Your browser stores only two things, both locally: the light/dark theme you chose, and a copy of the site's files for offline use (a few MB). Neither is sent anywhere.</p>
+  <p>
+    Code is MIT-licensed; teaching content (text and figures) is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Author: {AUTHOR}.
+    Third-party components (KaTeX and its fonts, Preact, Astro) keep their own licences: see <a href={asset('THIRD-PARTY-LICENSES.txt')}>THIRD-PARTY-LICENSES.txt</a>.
+    All figures are drawn for this site, and all simulation results are computed by the site's own code. Numbers taken from the literature
+    (for example the stage temperatures of the dilution refrigerator, and resource estimates) are cited with source and year on the page that uses them. <a href={REPO_URL}>Source on GitHub</a>.
+  </p>
+</div>

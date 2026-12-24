@@ -1,0 +1,197 @@
+import Widget from './Widget.tsx';
+
+<Goal>
+
+How many thermal photons an electromagnetic mode of frequency $f$ holds on average at temperature $T$ depends on a single ratio: the energy of one photon, $hf$, divided by the thermal energy $k_BT$ ($h$ is Planck's constant, $k_B$ is Boltzmann's constant). A GHz qubit sits at millikelvin temperatures to make the mean thermal photon number far smaller than 1.
+
+</Goal>
+
+<Predict>
+
+Put a 5 GHz qubit at 4 K, already 75 times colder than room temperature. How many thermal photons does its microwave mode hold on average: practically 0, about 0.01, or more than ten?
+
+<div slot="answer">
+
+About **16**. For 5 GHz, 4 K is still hot: the thermal energy $k_BT$ is 17 times the energy $hf$ of one photon. Only at 20 mK does the mean photon number drop to 6 per million, six orders of magnitude lower.
+
+</div>
+
+</Predict>
+
+<Interactive presets={props.presets} stepper={props.stepper}>
+  <Widget client:load lang="en" />
+</Interactive>
+
+<Tasks>
+
+<Task>
+
+Symbols: $\bar n$ is the mean photon number and $x=hf/k_BT$ is the ratio above; $f$ on this page is the frequency in Hz, not the angular frequency $\omega=2\pi f$. On the schematic, the "50 K" stage and the "4 K" stage carry customary names, not temperatures; the temperature this example machine actually measured is written under each name.
+
+Press the preset "5 GHz at 20 mK", then click each stage of the schematic from top to bottom.
+
+<Expect>
+
+$\bar n$ reads 1250 (room temperature, 300 K) → 145 ("50 K" stage, 35 K) → 11.4 ("4 K" stage, 2.85 K) → 3.2 (still, 882 mK) → 0.0566 (cold plate, 82 mK) → $4.28\times10^{-18}$ (mixing chamber, 6 mK). Down the first four stages it falls roughly in proportion to $T$; the exponential drop only starts below the characteristic temperature $T^*=hf/k_B=240$ mK.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Stay at 5 GHz and move the temperature slider until $\bar n=1$ (drag it close, then fine-tune with the ← → keys: each press changes the third significant digit by one). To watch the marker move along the curve, let go of the slider, scroll down to the chart and press ← →.
+
+<Expect>
+
+The display reads $\bar n=0.999$ at 346 mK and $\bar n=1$ at 347 mK (three significant digits; the value there is 1.003). Exactly $\bar n=1$ is $x=\ln2\approx0.693$, that is $T=hf/(k_B\ln2)\approx346.2$ mK, between those two settings. The marker sits on the red $\bar n=1$ line and the regime indicator says "Crossover".
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Back to "5 GHz at 20 mK". Keep the temperature and lower the frequency until $\bar n$ reaches 1%; then go on down to 1 GHz.
+
+<Expect>
+
+$\bar n=0.00984$ at 1.93 GHz and $\bar n=0.0101$ at 1.92 GHz (the display reads $x=4.61$); exactly 1% is $x=\ln101\approx4.615$, $f\approx1.923$ GHz, between those two settings. At 1 GHz, $\bar n=0.0998$, about 16,000 times the value at 5 GHz (four orders of magnitude): in the same refrigerator a lower-frequency qubit is much harder to keep empty.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Compare the approximations: press "5 GHz at 4 K", then "5 GHz at 20 mK", and watch the table of the two approximations.
+
+<Expect>
+
+At 4 K ($x=0.06$) the high-temperature form $1/x-\tfrac12$ gives 16.2 with 0.03% error; the low-temperature form gives 0.942, an error of 94.18%, and is marked not valid and greyed out. At 20 mK ($x=12$) the low-temperature form $e^{-x}$ gives $6.16\times10^{-6}$ with less than 0.01% error; the high-temperature form gives −0.417, wrong even in sign, and is greyed out. The classical $k_BT/hf=0.0833$ is larger than the full formula by a factor of about 13,500.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Compare the presets "5 GHz at 300 K (room temperature)" and "300 THz (near-infrared light) at 300 K".
+
+<Expect>
+
+5 GHz: $x=8.00\times10^{-4}$, $\bar n=1250$. 300 THz: $x=48$, $\bar n=1.44\times10^{-21}$. An optical mode is practically empty at room temperature; microwaves are 60,000 times lower in frequency, which is why they need the refrigerator.
+
+</Expect>
+
+</Task>
+
+</Tasks>
+
+<Analogy>
+
+Receiver engineers know Johnson–Nyquist thermal noise: the noise power per unit bandwidth is $k_BT$, so cooling the front end lowers the noise floor, and the whole chain is budgeted with cascaded noise temperatures. The attenuators at each stage of the refrigerator do the same job: they absorb the thermal radiation arriving from the warmer stage and replace it with the weaker thermal noise of their own, colder stage.
+
+<Limit>
+
+The classical $k_BT\cdot B$ says noise goes **linearly** to zero with $T$. That holds only for $k_BT\gg hf$. Once $k_BT<hf$ the thermal photon number falls off **exponentially** instead, and the classical formula always overestimates it (by a factor of about 13,500 for 5 GHz at 20 mK). On the other hand, the vacuum fluctuation of half a photon stays no matter how cold it gets; the classical picture has no such term.
+
+</Limit>
+
+</Analogy>
+
+<Misconceptions>
+
+<Myth claim="It has to be millikelvin because that is where superconductivity sets in.">
+
+Aluminium, a common qubit material, becomes superconducting below about 1.2 K (Cochran and Mapother 1958), far above millikelvin; so superconductivity alone does not call for millikelvin. Millikelvin is needed because the qubit transition is at GHz: only with $k_BT\ll hf$ does thermal radiation stop exciting it at random.
+
+</Myth>
+
+<Myth claim="4 K is basically absolute zero.">
+
+For 5 GHz, $\bar n\approx16$ at 4 K and $\bar n\approx6\times10^{-6}$ at 20 mK: six orders of magnitude apart. Whether something is cold is decided by comparing $k_BT$ with $hf$, not with room temperature.
+
+</Myth>
+
+<Myth claim="The colder, the proportionally better the qubit.">
+
+Once $k_BT\ll hf$ the thermal photon number drops exponentially, so cooling further soon buys very little. Also, this page computes **ideal thermal equilibrium**. In a real setup there is also thermal radiation coming down the signal lines, so the thermal excitation of the qubit depends on how those lines are attenuated and filtered at each stage as well (see Krinner et al. 2019), and other sources may contribute. In the measurement of Jin et al. 2015 the residual excitation stopped falling once the refrigerator was cold enough, leaving the qubit warmer than the refrigerator; the possible cause the authors consider is hot quasiparticles (from broken Cooper pairs) in the superconductor.
+
+</Myth>
+
+</Misconceptions>
+
+<SelfCheck>
+
+<Q>
+
+A 6 GHz qubit sits at 50 mK. What is $x=hf/k_BT$, and roughly what is $\bar n$? (Hint: 1 GHz corresponds to 48 mK.)
+
+<A>
+
+$T^*=6\times48\text{ mK}=288$ mK, so $x=288/50=5.76$. Since $x>\ln100\approx4.605$ we may use $\bar n\approx e^{-5.76}\approx3.2\times10^{-3}$.
+
+</A>
+
+</Q>
+
+<Q>
+
+Multiply both frequency and temperature by 10 (50 GHz at 200 mK). How does $\bar n$ compare with 5 GHz at 20 mK?
+
+<A>
+
+Identical, $6.16\times10^{-6}$ in both cases. $\bar n$ depends only on the ratio $hf/k_BT$.
+
+</A>
+
+</Q>
+
+<Q>
+
+You want $\bar n<10^{-3}$ for a 5 GHz mode. How cold must it be?
+
+<A>
+
+We need $e^{x}-1>1000$, i.e. $x>\ln1001\approx6.91$, so $T<240\text{ mK}/6.91\approx34.7$ mK. Check it in the widget: 34.7 mK reads $9.93\times10^{-4}$, while 35 mK already reads 0.00105.
+
+</A>
+
+</Q>
+
+</SelfCheck>
+
+<MathDetails>
+
+A mode of frequency $f$ is a harmonic oscillator; holding $n$ photons costs an energy $n\,hf$ above the vacuum. In thermal equilibrium the probability of $n$ is proportional to the Boltzmann factor $e^{-n\,hf/k_BT}$, and averaging over this geometric series gives the Bose–Einstein distribution:
+
+$$
+\bar n=\frac{1}{e^{x}-1},\qquad x=\frac{hf}{k_BT}.
+$$
+
+This page always uses the frequency $f$ (Hz) with $h$. With the angular frequency $\omega=2\pi f$ (rad/s) the same energy is written $\hbar\omega$, $\hbar=h/2\pi$. Constants are the exact SI 2019 values, $h=6.626\,070\,15\times10^{-34}$ J·s and $k_B=1.380\,649\times10^{-23}$ J/K, so $h/k_B\approx48.0$ mK/GHz. The readout $k_BT/h$ is the thermal energy written as $E/h$; its unit is Hz (shown as MHz, GHz or THz).
+
+Approximations and where they hold (the widget computes with the full formula only; the approximations are shown for comparison):
+
+- $k_BT\ll hf$: $\bar n\approx e^{-x}$, with relative error exactly $e^{-x}$; below 1% for $x>\ln100\approx4.605$.
+- $k_BT\gg hf$: $\bar n\approx\dfrac1x-\dfrac12$; the relative error grows with $x$ and stays below 1% for $x<0.3194$ (0.87% at $x=0.3$; this limit was found numerically).
+- For every $x>0$, $\bar n<1/x=k_BT/hf$: the classical value always overestimates.
+
+Solved the other way: $T=\dfrac{hf}{k_B\ln(1+1/\bar n)}$; $\bar n=1$ at $T=hf/(k_B\ln2)$.
+
+A two-level system with gap $hf$ in thermal equilibrium has excited-state population $P_e=\dfrac{1}{1+e^{x}}$; $P_e\approx\bar n$ when cold and $P_e\to\tfrac12$ when hot.
+
+Scope: one mode, ideal thermal equilibrium. The stage temperatures are values measured on one published machine when empty (Krinner et al. 2019, Table 1) and serve as examples only; "50 K" and "4 K" are the names of those two stages, not temperatures (that machine measured 35 K and 2.85 K). The schematic is this site's own generic drawing, not to scale.
+
+</MathDetails>
+
+<References>
+
+- M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information* (10th Anniversary Edition, Cambridge University Press, 2010), §7.3 (harmonic oscillator and photon number). [doi:10.1017/CBO9780511976667](https://doi.org/10.1017/CBO9780511976667)
+- S. Krinner et al., "Engineering cryogenic setups for 100-qubit scale superconducting circuit systems", EPJ Quantum Technology **6**, 2 (2019), CC BY 4.0. [doi:10.1140/epjqt/s40507-019-0072-0](https://doi.org/10.1140/epjqt/s40507-019-0072-0) (source of the example stage temperatures; attenuation and heat load of signal lines)
+- F. Pobell, *Matter and Methods at Low Temperatures*, 3rd ed., Springer (2007). [doi:10.1007/978-3-540-46360-3](https://doi.org/10.1007/978-3-540-46360-3) (how dilution refrigeration works)
+- X. Y. Jin et al., "Thermal and Residual Excited-State Population in a 3D Transmon Qubit", Phys. Rev. Lett. **114**, 240501 (2015). [doi:10.1103/PhysRevLett.114.240501](https://doi.org/10.1103/PhysRevLett.114.240501) (further reading: measured residual excited-state population)
+- J. F. Cochran and D. E. Mapother, "Superconducting Transition in Aluminum", Phys. Rev. **111**, 132–142 (1958). [doi:10.1103/PhysRev.111.132](https://doi.org/10.1103/PhysRev.111.132) (transition temperature of aluminium)
+
+</References>

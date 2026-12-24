@@ -1,0 +1,124 @@
+---
+import { langFromUrl, ui } from '../i18n';
+import type { Preset } from '../registry';
+import { encodeState } from '../urlstate';
+import Section from './Section.astro';
+
+interface Props {
+  presets?: readonly Preset[];
+  stepper?: boolean;
+}
+const { presets = [], stepper = false } = Astro.props;
+const lang = langFromUrl(Astro.url);
+---
+
+<Section n={3} label="interactive">
+  <div class="stage" id="stage" tabindex="-1">
+    <div class="stage-bar">
+      {
+        presets.length > 0 && (
+          <div class="presets">
+            <span>{ui.presets[lang]}</span>
+            {presets.map((p) => <a href={`#${encodeState(p.state)}`}>{p.label[lang]}</a>)}
+          </div>
+        )
+      }
+      <span class="spacer"></span>
+      {stepper && <span class="keys">{ui.keys[lang]}</span>}
+      <button type="button" class="btn" id="stage-reset">{ui.reset[lang]}</button>
+      <button type="button" class="btn" id="stage-copy" data-done={ui.copied[lang]} data-prompt={ui.copyPrompt[lang]}>{ui.copyLink[lang]}</button>
+      <button type="button" class="btn primary" id="stage-full">{ui.fullscreen[lang]}</button>
+    </div>
+    <div class="stage-body"><slot /></div>
+  </div>
+</Section>
+<script>
+  import { describeTarget, isPresenting, stageKeyAction } from '../keys';
+
+  const stage = document.getElementById('stage')!;
+  // In fullscreen the keyboard belongs to the stage. The focus moves there from the page behind it and
+  // from the Fullscreen button (Space would press it again); a slider or field in use keeps it.
+  const focusStage = (): void => {
+    if (!document.activeElement?.closest('.stage-body')) stage.focus({ preventScroll: true });
+  };
+  const fakeFull = (): void => {
+    stage.classList.add('fake-fullscreen');
+    focusStage();
+  };
+  const toggleFull = (): void => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else if (stage.classList.contains('fake-fullscreen')) stage.classList.remove('fake-fullscreen');
+    else if (stage.requestFullscreen) stage.requestFullscreen().then(focusStage, fakeFull);
+    else fakeFull();
+  };
+  document.getElementById('stage-full')?.addEventListener('click', toggleFull);
+
+  // Tell the widget that the URL hash was set from outside (it listens to `hashchange`).
+  const announce = (): void => {
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  };
+  document.getElementById('stage-reset')?.addEventListener('click', () => {
+    history.replaceState(null, '', location.pathname + location.search);
+    announce();
+  });
+  // A preset whose hash is already in the address bar fires no `hashchange` when clicked again;
+  // re-apply it by hand, so a preset always puts the widget back into that scenario.
+  stage.querySelectorAll<HTMLAnchorElement>('.presets a').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // new tab / window: leave it
+      if (a.hash !== '' && a.hash !== location.hash) return; // a real hash change: the browser handles it
+      e.preventDefault();
+      if (a.hash === '') history.replaceState(null, '', location.pathname + location.search); // "#" alone would scroll to the top
+      announce();
+    });
+  });
+
+  const copy = document.getElementById('stage-copy');
+  if (copy) {
+    const original = copy.textContent ?? '';
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const showCopied = (): void => {
+      copy.textContent = copy.dataset['done'] ?? original;
+      clearTimeout(timer);
+      timer = setTimeout(() => (copy.textContent = original), 1500);
+    };
+    // Without the Clipboard API (plain http, permission denied): copy from a temporary field,
+    // and if that fails too, show the link so it can be copied by hand.
+    const fallback = (url: string): void => {
+      const field = document.createElement('textarea');
+      field.value = url;
+      field.setAttribute('readonly', '');
+      field.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      stage.appendChild(field);
+      field.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch {
+        ok = false;
+      }
+      field.remove();
+      copy.focus();
+      if (ok) showCopied();
+      else window.prompt(copy.dataset['prompt'] ?? '', url);
+    };
+    copy.addEventListener('click', () => {
+      // Make sure the address bar holds the state shown right now (the widget writes it with a short delay).
+      window.dispatchEvent(new Event('qp-flush-url'));
+      const url = location.href;
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(showCopied, () => fallback(url));
+      else fallback(url);
+    });
+  }
+
+  // Focus that got lost later (a button was disabled while it had the focus, Tab left the stage):
+  // take it back before the key acts on the hidden page.
+  window.addEventListener('keydown', () => {
+    if (isPresenting(document) && !stage.contains(document.activeElement)) stage.focus({ preventScroll: true });
+  }, true);
+  window.addEventListener('keydown', (e) => {
+    const action = stageKeyAction(e, describeTarget(e.target));
+    if (action === 'fullscreen') toggleFull();
+    else if (action === 'exit') stage.classList.remove('fake-fullscreen');
+  });
+</script>

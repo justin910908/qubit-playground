@@ -1,0 +1,59 @@
+---
+import { AUTHOR, REPO_URL, asset } from '../i18n';
+---
+
+<section class="hero"><h1>關於與慣例</h1></section>
+<div class="prose">
+  <h2>這個網站是什麼</h2>
+  <p>
+    Qubit Playground 是量子計算的互動教材。每個主題一頁，核心是一個可以動手操作的模擬：自己拉參數、看結果、修正直覺。
+    文字刻意寫得很短；想深入的讀者請順著每頁最後的出處讀下去。
+  </p>
+  <p>每一頁的結構相同：一句話目標、先猜再動手、互動元件、引導任務、給工程師的類比（以及類比在哪裡失效）、常見誤解、自我檢查、數學細節、出處。</p>
+
+  <h2>全站慣例</h2>
+  <ul>
+    <li>量子位元排序採 Nielsen &amp; Chuang：電路圖最上面的線是 q0，對應 ket 最左邊的位元。</li>
+    <li>旋轉閘：R<sub>z</sub>(θ) = exp(−iθZ/2)，R<sub>x</sub>、R<sub>y</sub> 同理；在 Bloch 球上依右手定則繞該軸轉 θ。</li>
+    <li>量子量測的機率都由 Born rule 算出。畫面上會明確標示現在看的是「精確機率」、「取樣結果」還是「公式值」（例如熱平衡的佔據率、古典搜尋的成功率）；取樣的亂數可設定 seed，同一個 seed 結果相同。</li>
+    <li>Bloch 球只表示單一量子位元。糾纏態只顯示各自的約化態（reduced state）。</li>
+    <li>頻率 f（Hz）與角頻率 ω = 2πf 分開寫；能量以 E/h 表示時標明單位。</li>
+    <li>所有近似式都標示適用範圍。</li>
+  </ul>
+
+  <h2>用語約定</h2>
+  <ul>
+    <li><strong>本站的「ECC」只指 Error Correction Code（錯誤更正碼）。</strong>橢圓曲線密碼一律寫 ECDSA、ECDH 或全名，不縮寫成 ECC。</li>
+    <li>「物理量子位元」（physical qubit）與「邏輯量子位元」（logical qubit）分開寫。</li>
+    <li>PQC（後量子密碼）是跑在古典硬體上的密碼演算法，不是 QKD（量子金鑰分發）。</li>
+    <li>本站不寫「量子電腦同時嘗試所有答案」，也不做任何關於量子電腦時程的預測；資源估計只引用有日期的文獻並標示年份。</li>
+  </ul>
+
+  <h2>正確性怎麼把關</h2>
+  <p>
+    模擬核心是獨立的純函式庫，有四層檢查：一份固定的 golden cases（原始碼裡的 tests/golden.test.ts）、封閉式對暴力模擬的交叉檢查、
+    與 Qiskit（版本鎖定）的隨機電路逐一比對、以及一支獨立撰寫的程式，替另外 100 個案例各自算出答案，再與本站的模擬核心逐項比對。那支程式是由一個自動化的 agent 產生的，
+    它只拿到物理規格（docs/physics.md）與這些案例的輸入、沒看過這裡的程式；這一層不是人工審查，物理內容的人工核對進度記在 <a href={`${REPO_URL}/blob/main/NEEDS_REVIEW.md`}>NEEDS_REVIEW.md</a>。完整的公式、假設與出處在 <a href={`${REPO_URL}/blob/main/docs/physics.md`}>docs/physics.md</a>，可以手算核對的案例在 <a href={`${REPO_URL}/blob/main/VERIFICATION.md`}>VERIFICATION.md</a>。發現錯誤請到 <a href={`${REPO_URL}/issues`}>GitHub issues</a> 告訴我。
+  </p>
+
+  <h2>講課模式</h2>
+  <ul>
+    <li>互動元件右上角的按鈕（或按 <kbd>F</kbd>）進入全螢幕，字會放大到投影看得清楚。</li>
+    <li>元件的狀態存在網址裡：調好之後按「複製目前狀態的連結」，就能事先準備好幾個情境。每頁也附了幾個預設情境。</li>
+    <li>
+      逐步型的主題可以用鍵盤：<kbd>→</kbd> 下一步、<kbd>←</kbd> 上一步、<kbd>R</kbd> 回到起點（正在輸入框裡打字時不作用）。
+      全螢幕時簡報筆的按鍵也有效：<kbd>Space</kbd> 或 <kbd>Page Down</kbd> 下一步、<kbd>Page Up</kbd> 上一步、<kbd>Home</kbd> 回到起點；
+      不在全螢幕時，這幾個鍵照常捲動頁面。
+    </li>
+    <li>網站在線上開過一次之後就能離線使用。</li>
+  </ul>
+
+  <h2>隱私與授權</h2>
+  <p>純靜態網站：沒有後端、沒有登入、不蒐集個資、不放追蹤型分析、不載入任何外部資源。瀏覽器只會在本機存兩樣東西：你選的深淺色主題，以及供離線使用的整站檔案副本（幾 MB）；兩者都不會傳出去。</p>
+  <p>
+    程式碼以 MIT 授權；教材內容（文字與圖）以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a> 授權。作者：{AUTHOR}。
+    第三方元件（KaTeX 及其字型、Preact、Astro）依各自的授權條款使用，全文見 <a href={asset('THIRD-PARTY-LICENSES.txt')}>THIRD-PARTY-LICENSES.txt</a>。
+    圖全部自己畫；模擬結果都由本站的程式算出。取自文獻的數字（例如稀釋冷凍機各級溫度的範例值、資源估計）
+    都在該頁標明出處與年份。<a href={REPO_URL}>原始碼在 GitHub</a>。
+  </p>
+</div>

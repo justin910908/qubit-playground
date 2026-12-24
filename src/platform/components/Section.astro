@@ -1,0 +1,15 @@
+---
+import { type ui as UI, langFromUrl, ui } from '../i18n';
+interface Props {
+  n: number;
+  label: keyof typeof UI;
+  class?: string;
+}
+const { n, label, class: cls } = Astro.props;
+const lang = langFromUrl(Astro.url);
+---
+
+<section class:list={['sec', cls]} data-sec={label}>
+  <h2 class="sec-label"><span class="n" aria-hidden="true">{String(n).padStart(2, '0')}</span><span>{ui[label][lang]}</span></h2>
+  <slot />
+</section>

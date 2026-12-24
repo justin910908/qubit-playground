@@ -1,0 +1,12 @@
+---
+import Base from '../platform/Base.astro';
+import { href } from '../platform/i18n';
+---
+
+<Base title="404">
+  <section class="hero">
+    <h1>404</h1>
+    <p class="lead">找不到這一頁。Page not found.</p>
+    <p><a href={href('zh', '')}>回首頁</a> · <a href={href('en', '')}>Home</a></p>
+  </section>
+</Base>

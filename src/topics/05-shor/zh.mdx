@@ -1,0 +1,220 @@
+import Widget from './Widget.tsx';
+
+> 用語：本站的「ECC」只指錯誤更正碼（Error Correction Code）。橢圓曲線密碼一律寫成 ECDSA、ECDH。
+
+<Goal>
+
+量子傅立葉變換（quantum Fourier transform，QFT）把「週期」變成量測結果裡的「尖峰」；Shor 演算法用它找出 $a^x \bmod N$（$a^x$ 除以 $N$ 的餘數）的週期 $r$，剩下的因數分解全是古典數論。
+
+</Goal>
+
+<Predict>
+
+一個長度 64 的陣列，每 8 格有一個 1、其餘是 0。做 64 點的傅立葉變換，頻譜在哪幾格有值？如果改成每 6 格一個 1（64 不是 6 的倍數），頻譜會變成什麼樣子？
+
+<div slot="answer">
+
+每 8 格：只有第 0、8、16、…、56 格有值，共 8 根一樣高的譜線。每 6 格：譜線想落在 $64/6\approx10.67$ 的整數倍。其中只有 0 與 32 剛好是整數格；其餘四根（10.67、21.33、42.67、53.33）不是，能量只好漏到鄰近幾格——就是 FFT 的頻譜洩漏（spectral leakage）。QFT 對振幅做的是同一個變換，差別在於你**讀不到整個頻譜**，量一次只拿到其中一格。
+
+</div>
+
+</Predict>
+
+<Interactive presets={props.presets} stepper={props.stepper}>
+  <Widget client:load lang="zh" />
+</Interactive>
+
+<Tasks>
+
+<Task>
+
+符號：$|x\rangle$ 讀作「暫存器的值是 x 的狀態」；$t$ 個量子位元有 $Q=2^t$ 個這樣的狀態。按預設情境「QFT：r 整除 2^t」。先拉 x₀，再把 r 改成 16。
+
+<Expect>
+
+輸入是 8 根齒（每 8 格一根），輸出恰好 8 個尖峰在 y = 0, 8, …, 56，每個 0.125 = 1/r，100% 的機率都在理想位置上。拉 x₀ 時上圖平移、下圖完全不動。r = 16 時變成 16 個尖峰、間距 Q/r = 4：**週期越長，尖峰越密**。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+按預設情境「QFT：頻譜洩漏」（t = 6、r = 6）。看完再把 t 拉到 10。
+
+<Expect>
+
+理想位置 10.67、21.33、… 不是整數，尖峰落在 y = 11、21 等處並展寬：高度只有 0.1150（不到 1/r = 0.1667）；只有 y = 0 與 32 剛好落在整數格上，高度達到 0.1719。90.8% 的機率在理想位置 ±1 格內。t = 10 時這個比例仍是 90.3%：加大暫存器不會讓洩漏消失，但 y/Q 對 k/r 的解析度變細了；後面 Shor 要從 y/Q 反推 r，靠的就是這個。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+符號：$a \bmod N$ 是 a 除以 N 的餘數；$a\equiv b \pmod N$ 表示兩者餘數相同；gcd 是最大公因數。按預設情境「Shor：N=15, a=7」，用 → 一步步走。在第 3 步按兩次「量測一次」（seed = 1），每次都走到第 4 步看結果。
+
+<Expect>
+
+gcd(7, 15) = 1；f(x) = 1, 7, 4, 13 一直重複，r = 4；分佈只有 y = 0、64、128、192 四根，各 0.25。第一次量到 y = 128：第 4 步的連分數（continued fraction）把 128/256 化成 1/2，分母就是對 r 的猜測 r′ = 2；但 7² mod 15 = 4 ≠ 1，失敗。第二次量到 y = 64：64/256 = 1/4，r′ = 4，7⁴ mod 15 = 1，通過。單次執行拿到正確 r 的機率是 50%。最後 7² = 49 ≡ 4，gcd(3, 15) = 3，gcd(5, 15) = 5。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+按預設情境「Shor：N=15, a=14（失敗）」。再看右邊所有 a 的結局；切到 N = 21，點 a = 4。
+
+<Expect>
+
+a = 14：r = 2，14¹ = 14 ≡ −1 (mod 15)，gcd(13, 15) = 1、gcd(15, 15) = 15，只有平凡因數（trivial factor）。N = 15 的 13 個 a 之中 6 個成功、6 個用 gcd 就直接給出因數、1 個失敗。N = 21、a = 4：r = 3 是奇數，同樣失敗；19 個 a 之中 6 個成功、8 個 gcd、3 個 ≡ −1、2 個奇數。
+
+</Expect>
+
+</Task>
+
+<Task>
+
+按預設情境「Shor：N=21, a=2 的分佈」，往下走並量測兩次（seed = 1）。最後回到第 4 步，把 t 從 10 降到 5。
+
+<Expect>
+
+圖上六個尖峰標成 s = 0…5，理想位置是 s·Q/r。Q = 1024、Q/r = 170.67 不是整數，s = 1、2、4、5 四個尖峰有洩漏（高度只剩 0.1140）；y = 0 與 512 剛好落在整數格上，高度仍約 1/6。合計 90.3% 的機率在理想位置 ±1 內。第一次量到 y = 512：3/6 約分成 1/2，r′ = 2，2² = 4 ≠ 1，失敗。第二次量到 y = 171：漸近分數（convergent，連分數逐步截斷得到的分數）依序是 0/1、1/5、1/6、85/509、171/1024，取分母 &lt; 21 的最後一個 1/6，2⁶ = 64 ≡ 1 通過。單次得到正確 r 的機率只有 32.7%。收尾：2³ = 8，gcd(7, 21) = 7，gcd(9, 21) = 3。t = 5 時 Q = 32 &lt; N² = 441，「分母 &lt; N 的最後一個漸近分數」不再保證是 s/r，單次得到正確 r 的機率掉到 0%。
+
+</Expect>
+
+</Task>
+
+</Tasks>
+
+<Analogy>
+
+QFT 就是對振幅做的 FFT；這個元件就是一台頻譜分析儀。週期 r 的訊號在 $Q/r$ 的整數倍出現譜線；視窗裡不是整數個週期時就有頻譜洩漏，和你在示波器 FFT 功能上看到的一樣。
+
+<Limit>
+
+FFT 把整個頻譜交給你。QFT 的頻譜留在振幅裡，量一次只回傳**一個**頻率格，以 |振幅|² 的機率抽出，而且狀態隨即塌縮。所以演算法必須設計成「抽到一個樣本就有用」——Shor 抽到第 s 個尖峰時，只要 s 與 r 沒有大於 1 的公因數，經過連分數就能還原出 r；抽到其他尖峰就重跑。成本也不能直接比：QFT 在 t 個量子位元上只要 $O(t^2)$ 個閘，$2^t$ 點的 FFT 要 $O(t\,2^t)$ 次運算；但這個差距換不到更快的頻譜：輸入要先製備成量子態，輸出只能取樣、讀不出來。它不是可以拿來做訊號處理的「更快的 FFT」。
+
+</Limit>
+
+</Analogy>
+
+<Misconceptions>
+
+<Myth claim="Shor 演算法同時試了所有的除數。">
+
+沒有任何一步在試除。量子部分只做一件事：用干涉找出 $a^x \bmod N$ 的週期 r，錯的頻率互相抵消、對的互相加強。把 r 變成因數的是古典的 gcd；而且如這一頁所示，選錯 a 或量到不好的 y 都會失敗，要重來。
+
+</Myth>
+
+<Myth claim="量子裝置已經分解過 15 或 21，所以 RSA 快要不安全了。">
+
+這些是玩具尺寸，這一頁用筆算也做得完。真正的障礙是下面的第二張帳單：需要大量經過錯誤更正（error correction）的邏輯量子位元（logical qubit）。本站不預測時程，只引用有年份的文獻。
+
+</Myth>
+
+<Myth claim="QFT 比 FFT 快，可以拿來加速訊號處理。">
+
+QFT 的輸入要先被製備成量子態，輸出只能取樣、不能整個讀出。它有用的場合是「答案藏在少數幾個尖峰的位置裡」的問題，例如找週期。
+
+</Myth>
+
+</Misconceptions>
+
+<SelfCheck>
+
+<Q>
+
+t = 6、週期 r = 16 的梳狀態做 QFT，量測結果可能是哪些 y？各自的機率？
+
+<A>
+
+Q = 64，Q/r = 4，r 整除 Q：y = 0, 4, 8, …, 60 共 16 個，各 1/16。用元件設定 t = 6、r = 16 可以驗證。
+
+</A>
+
+</Q>
+
+<Q>
+
+N = 15、a = 7、t = 8。量到 y = 192，連分數給出的 r′ 是多少？對嗎？
+
+<A>
+
+192/256 = 3/4，所以 r′ = 4。檢查 7⁴ = 2401 = 15 × 160 + 1，餘 1，正確。（若量到 y = 128，128/256 = 2/4 = 1/2，就只會得到 r′ = 2。）
+
+</A>
+
+</Q>
+
+<Q>
+
+N = 21、a = 5 的階（order，也就是 aˣ mod N 的週期）是 r = 6。為什麼這個 a 分解不了 21？
+
+<A>
+
+5³ = 125 = 5 × 21 + 20，所以 $a^{r/2}\equiv 20\equiv-1 \pmod{21}$。於是 $a^{r/2}+1$ 是 21 的倍數，gcd(21, 21) = 21；另一邊 gcd(19, 21) = 1。兩個都是平凡因數，必須換一個 a。
+
+</A>
+
+</Q>
+
+</SelfCheck>
+
+<div class="card prose">
+
+<h2>兩張帳單</h2>
+
+**第一張，寄給全世界。** RSA 靠「大數分解很難」，ECDSA、ECDH 靠「離散對數（discrete logarithm）很難」。Shor 演算法在夠大的容錯（fault-tolerant）量子電腦上，能用多項式時間解這兩個問題，所以公開金鑰密碼必須換成後量子密碼（post-quantum cryptography，PQC）。PQC 是跑在古典硬體上的古典演算法，不是量子金鑰分發（QKD）。轉換規劃見 [NIST IR 8547](https://doi.org/10.6028/NIST.IR.8547)（2026 年 10 月定稿）；標準本文見 [FIPS 203](https://doi.org/10.6028/NIST.FIPS.203)、[FIPS 204](https://doi.org/10.6028/NIST.FIPS.204)、[FIPS 205](https://doi.org/10.6028/NIST.FIPS.205)（參數請讀原文件，本站不轉述數字）。
+
+**第二張，寄給量子電腦自己。** 這一頁分解的是 15 與 21。在密碼學的尺寸上跑 Shor，需要大量的**邏輯量子位元**（logical qubit），每一個都要靠量子錯誤更正（quantum error correction），由更多有雜訊的**物理量子位元**（physical qubit）組成。以下是兩份有年份的資源估計，是作者在其假設下的估計，不是本站的預測：
+
+- Gidney 與 Ekerå（2021 年發表，2019 年首次公開）：分解 2048 位元的 RSA 整數，需要 2000 萬個有雜訊的**物理**量子位元、8 小時。
+- Gidney（2025 年 5 月，預印本）：同一個問題，不到 100 萬個有雜訊的**物理**量子位元、不到一週。
+
+兩個數字算的都是物理量子位元，不是邏輯量子位元。兩份估計都建立在作者自己列出的硬體假設上（量子位元排成平面網格、只和相鄰者作用，並假定固定的閘錯誤率與操作速度；數值請讀原文），後一份沿用前一份的假設。
+
+實際在硬體上示範過的規模很小；早期的例子是 2001 年以核磁共振分解 15（Vandersypen 等）。分解密碼學尺寸的整數何時做得到，本站不做預測。
+
+</div>
+
+<MathDetails>
+
+**QFT**（$Q=2^t$）：$\mathrm{QFT}\,|j\rangle=\frac{1}{\sqrt Q}\sum_{k=0}^{Q-1}e^{2\pi i jk/Q}|k\rangle$。指數取正號並除以 $\sqrt Q$；工程上的 FFT 通常取負號、不除。兩者只差頻率方向與比例，對這一頁的梳狀輸入（實數）$P(y)$ 相同。電路用 $t(t+1)/2$ 個閘（H 與受控相位閘）加 $\lfloor t/2\rfloor$ 個 swap。
+
+**梳狀輸入**：$\frac{1}{\sqrt M}\sum_{j=0}^{M-1}|x_0+jr\rangle$，$M=\lceil (Q-x_0)/r\rceil$。輸出機率
+
+$$
+P(y)=\frac{1}{QM}\,\frac{\sin^2(\pi M r y/Q)}{\sin^2(\pi r y/Q)\vphantom{\Big(}}\qquad(\text{分母為 0 時取 } M/Q).
+$$
+
+對任何 $t$、$r$、$x_0$ 精確。$x_0$ 只經由 $M$ 進入：$M$ 不變時 $P(y)$ 完全不變。$r\mid Q$ 時 $P(y)=1/r$ 於 $y=kQ/r$，其餘為 0。
+
+**求階的量測分佈**：把第二暫存器丟掉後，第一暫存器是位移 $x_0=0,\dots,r-1$ 的梳狀態的混合，權重 $M_{x_0}/Q$（$r$ 整除 $Q$ 時才是等機率），
+
+$$
+P(y)=\frac{1}{Q^2}\sum_{x_0=0}^{r-1}\frac{\sin^2(\pi M_{x_0} r y/Q)}{\sin^2(\pi r y/Q)\vphantom{\Big(}},\qquad M_{x_0}=\Big\lceil\frac{Q-x_0}{r}\Big\rceil .
+$$
+
+分母為 0 的項取 $M_{x_0}^2$。適用範圍：模冪電路理想、沒有雜訊；在這個前提下對任何 $t$ 精確。**本頁沒有模擬模冪電路**，$a^x \bmod N$ 是古典算的。
+
+**連分數**：若 $|y/Q-s/r|\le\frac{1}{2r^2}$，則 $s/r$（約分後）一定是 $y/Q$ 的某一個漸近分數。$Q\ge N^2$ 而且 $y$ 是最接近 $sQ/r$ 的整數時，「分母 $<N$ 的最後一個漸近分數」保證就是它；$Q<N^2$ 或 $y$ 不在尖峰上時沒有這個保證。約分會丟掉 $s$ 與 $r$ 的公因數，所以可能只得到 $r$ 的因數；$y=0$ 沒有資訊。這兩種情況都靠檢查 $a^{r'}\equiv1$ 發現並重跑。檢查通過只證明 $r$ 整除 $r'$：沒有上述保證時，$r'$ 也可能是 $r$ 的倍數。
+
+**因數**：$r$ 為偶數且 $a^{r/2}\not\equiv-1 \pmod N$ 時，$\gcd(a^{r/2}\pm1,\,N)$ 是非平凡因數，因為 $N$ 整除 $(a^{r/2}-1)(a^{r/2}+1)$ 卻不整除任何一個。
+
+</MathDetails>
+
+<References>
+
+- M. A. Nielsen、I. L. Chuang，*Quantum Computation and Quantum Information*（10th Anniversary Edition，Cambridge University Press，2010），§5.1（QFT）、§5.2（相位估計）、§5.3（求階與因數分解）、§5.4.1（週期尋找）。[doi:10.1017/CBO9780511976667](https://doi.org/10.1017/CBO9780511976667)
+- P. W. Shor，"Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer"，SIAM J. Comput. **26**, 1484–1509 (1997)。[doi:10.1137/S0097539795293172](https://doi.org/10.1137/S0097539795293172)
+- D. Coppersmith，"An approximate Fourier transform useful in quantum factoring"（1994 年內部報告）。[arXiv:quant-ph/0201067](https://arxiv.org/abs/quant-ph/0201067)
+- A. Ekert、R. Jozsa，"Quantum computation and Shor's factoring algorithm"，Rev. Mod. Phys. **68**, 733–753 (1996)。[doi:10.1103/RevModPhys.68.733](https://doi.org/10.1103/RevModPhys.68.733)（回顧文章）
+- L. M. K. Vandersypen 等，"Experimental realization of Shor's quantum factoring algorithm using nuclear magnetic resonance"，Nature **414**, 883–887 (2001)。[doi:10.1038/414883a](https://doi.org/10.1038/414883a)（分解 15）
+- C. Gidney、M. Ekerå，"How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits"，Quantum **5**, 433 (2021)。[doi:10.22331/q-2021-04-15-433](https://doi.org/10.22331/q-2021-04-15-433)（2021 年的資源估計）
+- C. Gidney，"How to factor 2048 bit RSA integers with less than a million noisy qubits"，[arXiv:2505.15917](https://arxiv.org/abs/2505.15917)（2025 年 5 月的預印本）
+- NIST IR 8547，"Transition to Post-Quantum Cryptography Standards"（2026 年 10 月定稿）。[doi:10.6028/NIST.IR.8547](https://doi.org/10.6028/NIST.IR.8547)
+- NIST FIPS 203（ML-KEM）、FIPS 204（ML-DSA）、FIPS 205（SLH-DSA），2024 年 8 月 13 日。[FIPS 203](https://doi.org/10.6028/NIST.FIPS.203)、[FIPS 204](https://doi.org/10.6028/NIST.FIPS.204)、[FIPS 205](https://doi.org/10.6028/NIST.FIPS.205)
+
+</References>

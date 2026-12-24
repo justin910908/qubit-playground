@@ -1,0 +1,11 @@
+---
+import TopicPage from '../../platform/components/TopicPage.astro';
+import { topics } from '../../platform/registry';
+
+export function getStaticPaths() {
+  return topics.map((topic) => ({ params: { id: topic.meta.id }, props: { topic } }));
+}
+const { topic } = Astro.props;
+---
+
+<TopicPage topic={topic} />

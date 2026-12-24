@@ -1,0 +1,27 @@
+---
+import { langFromUrl, ui } from '../i18n';
+import Section from './Section.astro';
+const lang = langFromUrl(Astro.url);
+---
+
+<Section n={2} label="predict">
+  <div class="card predict prose">
+    <slot />
+    <button type="button" class="btn" data-reveal>{ui.reveal[lang]}</button>
+    <div class="answer" hidden><slot name="answer" /></div>
+  </div>
+</Section>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-reveal]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const answer = btn.nextElementSibling as HTMLElement | null;
+      if (answer) {
+        answer.hidden = false;
+        // The button is about to disappear: hand the keyboard focus to the answer instead of losing it.
+        answer.tabIndex = -1;
+        answer.focus({ preventScroll: true });
+      }
+      btn.remove();
+    });
+  });
+</script>

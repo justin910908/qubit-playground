@@ -1,0 +1,966 @@
+/* Qubit Playground — global styles. No external fonts: system stacks only (offline requirement). */
+:root {
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface-2: #efece4;
+  --ink: #17202b;
+  --ink-2: #4b5766;
+  --line: #d9d4c7;
+  /* Text colours: each one reaches WCAG AA (4.5:1) on every background below, in both themes;
+     tests/platform.test.ts recomputes the ratios from this file. */
+  --accent: #0a6e69;
+  --accent-ink: #ffffff;
+  --accent-soft: #d8efec;
+  --warn: #9a4307;
+  --warn-soft: #fbe9d7;
+  --bad: #b3261e;
+  --good: #17703a;
+  --c0: #2563a8; /* series colours used by charts */
+  --c1: #9a4307;
+  --c2: #7a3fa8;
+  --grid: #e4dfd2;
+  --font: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'Heiti TC', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, 'Noto Sans Mono CJK TC', monospace;
+  --radius: 10px;
+  --maxw: 68rem;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --bg: #0f1419;
+  --surface: #171e26;
+  --surface-2: #1f2832;
+  --ink: #e8edf2;
+  --ink-2: #a3b0bf;
+  --line: #2e3a47;
+  --accent: #3cc9bf;
+  --accent-ink: #06211f;
+  --accent-soft: #123a38;
+  --warn: #f2a15a;
+  --warn-soft: #3b2a18;
+  --bad: #ff8a80;
+  --good: #6fd68f;
+  --c0: #6fb1ff;
+  --c1: #f2a15a;
+  --c2: #c79bf2;
+  --grid: #26313c;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  font-size: 17px;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  line-height: 1.75;
+}
+a {
+  color: var(--accent);
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.3;
+  margin: 0 0 0.6em;
+  letter-spacing: 0.01em;
+}
+h1 {
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+}
+h2 {
+  font-size: 1.25rem;
+}
+p {
+  margin: 0 0 0.9em;
+}
+code,
+kbd,
+.mono {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+kbd {
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 0 0.35em;
+  background: var(--surface);
+}
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 1.2rem;
+}
+/* Skip link: off-screen until it receives keyboard focus. */
+.skip {
+  position: absolute;
+  left: 0.6rem;
+  top: -4rem;
+  z-index: 200;
+  padding: 0.4rem 0.9rem;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--bg);
+  text-decoration: none;
+}
+.skip:focus {
+  top: 0.6rem;
+}
+main {
+  scroll-margin-top: 4rem; /* clear the sticky header */
+}
+main:focus {
+  outline: none; /* focused by the skip link only; an outline around the whole page says nothing */
+}
+
+/* ── header / footer ── */
+.site-header {
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.site-header .wrap {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.4rem;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: 0.02em;
+}
+.brand svg {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+.site-nav {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+.site-nav a,
+.site-nav button {
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink-2);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.2rem 0.75rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+.site-nav a:hover,
+.site-nav button:hover {
+  color: var(--ink);
+  border-color: var(--line);
+}
+.site-footer {
+  margin-top: 4rem;
+  border-top: 1px solid var(--line);
+  padding: 1.6rem 0 2.4rem;
+  color: var(--ink-2);
+  font-size: 0.85rem;
+}
+.site-footer p {
+  margin: 0 0 0.3em;
+}
+
+/* ── home ── */
+.hero {
+  padding: 3.2rem 0 1.6rem;
+}
+.hero p.lead {
+  font-size: 1.15rem;
+  color: var(--ink-2);
+  max-width: 40rem;
+}
+.filters {
+  display: flex;
+  gap: 0.4rem;
+  margin: 1.2rem 0;
+}
+.chip {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.2rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.chip[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18.5rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.topic-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  height: 100%;
+  padding: 1.1rem 1.2rem 1.2rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.15s, border-color 0.15s;
+}
+.topic-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.topic-card .num {
+  font-family: var(--mono);
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+.topic-card h2 {
+  margin: 0;
+  font-size: 1.12rem;
+}
+.topic-card p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+.tag {
+  align-self: flex-start;
+  margin-top: auto;
+  font-size: 0.75rem;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+.tag.advanced {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+/* ── topic page ── */
+.topic-head {
+  padding: 2.2rem 0 0.4rem;
+}
+.topic-head .crumb {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--accent);
+}
+.sec {
+  margin: 2.2rem 0;
+}
+/* The label is an <h2> (for the page outline); these rules undo the generic heading metrics. */
+.sec > .sec-label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0 0 0.7rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: inherit;
+  letter-spacing: normal;
+}
+.sec > .sec-label .n {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 0 0.4rem;
+  line-height: 1.5;
+}
+.prose {
+  max-width: 46rem;
+}
+.goal {
+  font-size: 1.25rem;
+  line-height: 1.6;
+  max-width: 46rem;
+  border-left: 4px solid var(--accent);
+  padding-left: 1rem;
+}
+.goal p {
+  margin: 0;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.2rem;
+}
+.predict .answer[hidden] {
+  display: none;
+}
+.predict .answer:focus {
+  outline: none; /* receives focus when revealed so the keyboard position is not lost */
+}
+.predict .answer {
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px dashed var(--line);
+}
+.btn {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.3rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.btn:hover {
+  border-color: var(--accent);
+}
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.btn[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+ol.tasks {
+  list-style: none;
+  counter-reset: task;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.7rem;
+  max-width: 50rem;
+}
+ol.tasks > li {
+  counter-increment: task;
+  position: relative;
+  padding: 0.8rem 1rem 0.8rem 3.2rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+ol.tasks > li::before {
+  content: counter(task);
+  position: absolute;
+  left: 0.9rem;
+  top: 0.8rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  display: grid;
+  place-items: center;
+}
+ol.tasks p:last-child {
+  margin-bottom: 0;
+}
+.expect {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.8rem;
+  background: var(--accent-soft);
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+.expect > strong {
+  display: block;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+.expect p {
+  margin: 0;
+}
+.limit {
+  margin-top: 0.8rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--warn-soft);
+  border-radius: 8px;
+}
+.limit > strong {
+  display: block;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--warn);
+}
+.limit p:last-child,
+.myth p:last-child {
+  margin-bottom: 0;
+}
+.myth {
+  margin-bottom: 0.7rem;
+}
+.myth .claim {
+  font-weight: 700;
+  color: var(--bad);
+}
+.myth .claim::before {
+  content: '✗ ';
+}
+.myth .lab {
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--good);
+  font-weight: 700;
+}
+details {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.6rem 1rem;
+  max-width: 50rem;
+}
+details + details {
+  margin-top: 0.6rem;
+}
+details > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+details[open] > summary {
+  margin-bottom: 0.6rem;
+}
+.q {
+  margin-bottom: 0.8rem;
+  max-width: 50rem;
+}
+.q details {
+  margin-top: 0.4rem;
+  background: var(--surface-2);
+}
+.q details > summary {
+  font-weight: 400;
+  font-size: 0.9rem;
+  color: var(--accent);
+}
+.refs ul {
+  padding-left: 1.2rem;
+  max-width: 50rem;
+}
+.refs li {
+  margin-bottom: 0.35rem;
+  font-size: 0.93rem;
+}
+.topic-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 3rem;
+  flex-wrap: wrap;
+}
+.katex {
+  font-size: 1.05em;
+}
+/* KaTeX draws sub- and superscripts at 0.7 of the text. At 100 % zoom the bar of a minus sign is then
+   thinner than a pixel and all but disappears ("10⁻¹⁸" read as "10 18"). 0.8 keeps it visible.
+   The numerator and denominator of an inline fraction use the same class. They stay at 0.7: they are
+   placed for that size, and larger ones run into the fraction bar. Scripts in a display fraction are
+   0.8 as well; those in an inline fraction use other classes and keep KaTeX's own size. */
+.katex .sizing.reset-size6.size3,
+.katex .fontsize-ensurer.reset-size6.size3 {
+  font-size: 0.8em;
+}
+.katex .mfrac:has(.frac-line) .sizing.reset-size6.size3:not(.msupsub *) {
+  font-size: 0.7em;
+}
+/* A formula and the punctuation that touches it (src/platform/rehype-keep-punctuation.mjs): no line
+   break between the two; the formula itself may still break at its own operators, where the build
+   puts a <wbr>. */
+.keep {
+  white-space: nowrap;
+}
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.2rem 0;
+}
+table {
+  border-collapse: collapse;
+}
+.prose table td,
+.prose table th,
+details table td,
+details table th {
+  border: 1px solid var(--line);
+  padding: 0.25rem 0.7rem;
+}
+.notice {
+  border: 1px solid var(--warn);
+  background: var(--warn-soft);
+  border-radius: 8px;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.93rem;
+  max-width: 50rem;
+}
+
+/* ── interactive stage ── */
+.stage {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.stage-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 0.8rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: 0.85rem;
+}
+.stage-bar .spacer {
+  flex: 1;
+}
+.stage-bar .presets {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.stage-bar .presets a {
+  text-decoration: none;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 0 0.7rem;
+}
+.stage-bar .presets a:hover {
+  border-color: var(--accent);
+}
+/* Key hint of step-through widgets: shown only while a widget is actually listening to the keys
+   (useStepKeys sets data-step-keys on the stage). */
+.stage-bar .keys {
+  display: none;
+  color: var(--ink-2);
+}
+.stage[data-step-keys] .stage-bar .keys {
+  display: inline;
+}
+.stage-body {
+  padding: 1rem;
+}
+.stage:fullscreen,
+.stage.fake-fullscreen {
+  border-radius: 0;
+  border: 0;
+  overflow: auto;
+  /* Lecture mode. Normal text is 17px; fullscreen text is 1.75 % of the screen width, so a row
+     holds the same 57 em on every screen from 972px to 1714px wide: 17.9px at 1024px, 22.4px
+     (1.3×) at 1280px, 23.9px at 1366px, 30px (the cap) from 1715px up. The floor is the normal
+     17px: fullscreen text is never smaller than the page text.
+     The height term keeps a wide but short window from getting oversized text. */
+  font-size: clamp(17px, min(1.75vw, 3.5vh), 30px);
+  display: flex;
+  flex-direction: column;
+}
+/* Tables are the widest thing in a half-width panel; a slightly smaller face keeps a six-column
+   table inside its panel at 1280px (it is still larger than outside fullscreen). */
+.stage:fullscreen .w-table,
+.stage.fake-fullscreen .w-table {
+  font-size: 0.8em;
+}
+.stage:fullscreen .w-table td,
+.stage:fullscreen .w-table th,
+.stage.fake-fullscreen .w-table td,
+.stage.fake-fullscreen .w-table th {
+  padding: 0.2em 0.4em;
+}
+/* The two-column layout was checked at 1280px (57 em per row at 22.4px), and every screen wider
+   than 971px gives a row at least that many em (see the font size above), so a 1024px projector
+   keeps two columns. Up to 971px (17px / 1.75 % = 971.4px) the text is at its 17px floor and a
+   row holds fewer em than that, so the columns stack. */
+@media (max-width: 971px) {
+  .stage:fullscreen .w-grid,
+  .stage.fake-fullscreen .w-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.stage.fake-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+/* Keys and the wheel scroll the stage, never the page hidden behind it. */
+.stage:fullscreen,
+.stage.fake-fullscreen {
+  overscroll-behavior: contain;
+}
+html:has(.stage.fake-fullscreen) {
+  overflow: hidden;
+}
+.stage:focus {
+  outline: none; /* focused by script when lecture mode starts; a ring around the whole screen says nothing */
+}
+.stage:fullscreen .stage-body,
+.stage.fake-fullscreen .stage-body {
+  flex: 1;
+  padding: 1.2em 1.6em;
+}
+.stage:fullscreen .stage-bar,
+.stage.fake-fullscreen .stage-bar {
+  font-size: 0.7em;
+}
+
+/* ── widget building blocks (sizes in em so they scale in fullscreen) ── */
+.w {
+  font-size: 1em;
+}
+.w-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1.2em;
+  align-items: start;
+}
+@media (max-width: 820px) {
+  .w-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.w-col {
+  display: grid;
+  gap: 0.9em;
+  min-width: 0;
+}
+.w-panel {
+  border: 1px solid var(--line);
+  border-radius: 0.6em;
+  padding: 0.7em 0.9em;
+  min-width: 0;
+}
+.w-panel > h3,
+.w-h {
+  font-size: 0.78em;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  margin: 0 0 0.5em;
+  font-weight: 700;
+}
+.w-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  align-items: center;
+}
+.w .btn {
+  font-size: 0.9em;
+  padding: 0.25em 0.8em;
+  border-radius: 0.5em;
+}
+.w .btn.gate {
+  font-family: var(--mono);
+  min-width: 2.6em;
+}
+.w-slider {
+  display: grid;
+  /* label | slider | value. The value always gets the width of its text and the slider keeps a
+     minimum width; a label that is too long for what is left wraps. (Without the minimum, a long
+     label takes the whole row and the slider shrinks to a dot.) */
+  grid-template-columns: minmax(4.5em, auto) minmax(min(5em, 24%), 1fr) max-content;
+  gap: 0.6em;
+  align-items: center;
+  font-size: 0.92em;
+}
+.w-slider output {
+  font-family: var(--mono);
+  text-align: right;
+  white-space: nowrap;
+  min-width: 5.5em;
+}
+.w-slider input[type='range'] {
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--accent);
+  height: 1.4em;
+}
+/* Phones: the label gets its own line, so the slider and its value share the full width. */
+@media (max-width: 480px) {
+  .w-slider {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+  .w-slider > span {
+    grid-column: 1 / -1;
+  }
+}
+.w select,
+.w input[type='number'] {
+  font: inherit;
+  font-size: 0.9em;
+  padding: 0.15em 0.4em;
+  border-radius: 0.4em;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+.w input[type='number'] {
+  width: 6.5em;
+  font-family: var(--mono);
+}
+.w-readout {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.15em 0.9em;
+  font-size: 0.92em;
+  margin: 0;
+}
+.w-readout dt {
+  color: var(--ink-2);
+}
+.w-readout dd {
+  margin: 0;
+  white-space: nowrap; /* never a number on one line and its unit on the next; the label wraps */
+  font-family: var(--mono);
+  text-align: right;
+}
+/* A phone: values stay in one piece, so the label column has to give way, inside a word if need be. */
+@media (max-width: 480px) {
+  .w-readout {
+    font-size: 0.85em;
+    column-gap: 0.6em;
+  }
+  .w-readout dt {
+    overflow-wrap: anywhere;
+  }
+  .w-readout dd {
+    font-size: 0.9em;
+  }
+}
+.w-badge {
+  display: inline-block;
+  font-size: 0.82em;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 0.05em 0.7em;
+  vertical-align: middle;
+}
+.w-badge.exact {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.w-badge.sampled {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.w-badge.formula {
+  background: var(--surface-2);
+  color: var(--ink-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.w-note {
+  font-size: 0.85em;
+  color: var(--ink-2);
+  margin: 0.3em 0 0;
+}
+.w-big {
+  font-family: var(--mono);
+  font-size: 1.5em;
+  font-weight: 700;
+}
+.w-canvas {
+  display: block;
+  width: 100%;
+  touch-action: none; /* drags rotate the sphere instead of scrolling the page */
+}
+/* On a phone the sphere would span the whole width and trap every scroll gesture that starts on
+   it; keep a strip free on both sides for the thumb. */
+@media (max-width: 820px) and (pointer: coarse) {
+  .w-canvas {
+    width: 84%;
+  }
+}
+.w svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.w svg text {
+  fill: var(--ink);
+  font-family: var(--mono);
+}
+/* Chart text that a curve, a reference line or an error bar can cross: an outline in the colour of
+   the panel, drawn under the letters, cuts the line out around them. */
+.w svg text.halo {
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.w sup {
+  line-height: 0; /* a raised exponent must not push the lines apart */
+}
+/* Chart text is drawn in viewBox units, so it shrinks with the chart. A chart whose viewBox is
+   wider than the default 460 goes inside <div class="w-scroll">: it then keeps a minimum width and
+   scrolls sideways on a narrow screen instead of shrinking its labels until they cannot be read.
+   (At 40rem a 760-unit chart shows its 11-unit labels at about 10px.) */
+.w-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.w-scroll > svg {
+  min-width: var(--chart-min, 40rem);
+}
+.w-explain {
+  background: var(--accent-soft);
+  border-radius: 0.6em;
+  padding: 0.6em 0.9em;
+  min-height: 3.4em;
+}
+.w-table {
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+.w-table td,
+.w-table th {
+  border: 1px solid var(--line);
+  padding: 0.2em 0.5em;
+  text-align: center;
+}
+.w-table th {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+@media (max-width: 480px) {
+  .w-table {
+    font-size: 0.8em;
+  }
+  .w-table td,
+  .w-table th {
+    padding: 0.2em 0.3em;
+  }
+}
+/* <div class="w-table-scroll"><table class="w-table">…: a table that is wider than its panel scrolls
+   inside the panel instead of running over the border. */
+.w-table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.w-tabs {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 0.6em;
+  overflow: hidden;
+}
+.w-tabs button {
+  font: inherit;
+  font-size: 0.9em;
+  border: 0;
+  background: var(--surface);
+  color: var(--ink-2);
+  padding: 0.25em 0.9em;
+  cursor: pointer;
+}
+.w-tabs button + button {
+  border-left: 1px solid var(--line);
+}
+.w-tabs button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+/* .w-tabs clips its corners, and would clip a focus ring outside the button too: draw it inside. */
+.w-tabs button:focus-visible {
+  outline-offset: -4px;
+}
+.w-tabs button[aria-pressed='true']:focus-visible {
+  outline-color: var(--bg);
+}
+.ok {
+  color: var(--good);
+}
+.fail {
+  color: var(--bad);
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media print {
+  .skip,
+  .site-header,
+  .stage-bar,
+  .topic-nav {
+    display: none;
+  }
+}
+
+/* about page */
+.prose h2 {
+  margin-top: 1.8em;
+}
+.prose ul {
+  padding-left: 1.3rem;
+}
+.prose li {
+  margin-bottom: 0.35rem;
+}
+/* keep the main picture in view while the controls column scrolls (wide screens only) */
+@media (min-width: 821px) {
+  .stage:not(:fullscreen):not(.fake-fullscreen) .w-grid > .w-col.sticky {
+    position: sticky;
+    top: 4.2rem;
+  }
+}
+/* The same in lecture mode, on screens that have two columns there. The canvas is limited by the
+   height of the screen, so that the whole column stays in view. */
+@media (min-width: 972px) {
+  .stage:fullscreen .w-grid > .w-col.sticky,
+  .stage.fake-fullscreen .w-grid > .w-col.sticky {
+    position: sticky;
+    top: 0.6em;
+  }
+  .stage:fullscreen .w-col.sticky .w-canvas,
+  .stage.fake-fullscreen .w-col.sticky .w-canvas {
+    width: min(100%, 68vh);
+  }
+}

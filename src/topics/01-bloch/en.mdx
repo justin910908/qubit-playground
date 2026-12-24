@@ -1,0 +1,202 @@
+import Widget from './Widget.tsx';
+
+<Goal>
+
+The state of one qubit can be drawn as a point on a sphere; a gate turns the sphere, and a measurement projects the point onto an axis and hands you back a single bit.
+
+</Goal>
+
+<Predict>
+
+Put the arrow on the equator (polar angle θ = 90°) and only turn it around the z axis (change the angle φ). Measure along the z axis (this is called the "Z basis"; the result is 0 or 1): does the probability of getting 0 change with φ? If it does not, does φ mean anything physically?
+
+<div slot="answer">
+
+It does not: the Z basis always gives 50% / 50%. Measure along the x axis instead (the "X basis"; the result is written + or −) and the probability of + goes from 100% (φ = 0) to 0% (φ = 180°).
+φ is called the **relative phase**, and it is measurable. The widget has one more angle, γ, called the **global phase**: whichever axis you measure along, it changes no probability. Check both with the widget below.
+
+</div>
+
+</Predict>
+
+<Interactive presets={props.presets} stepper={props.stepper}>
+  <Widget client:load lang="en" />
+</Interactive>
+
+<Tasks>
+
+<Task>
+
+Notation: $|0\rangle$ and $|1\rangle$ are called kets. The brackets are just a wrapper around the name of a state; read them as "state 0" and "state 1".
+A general state is written $c_0|0\rangle+c_1|1\rangle$: $c_0$ and $c_1$ are two complex numbers called **amplitudes**; measured along the z axis, the probability of 0 is $|c_0|^2$ and that of 1 is $|c_1|^2$. This is the Born rule; every number marked "Exact probability" comes from it. The arrow on the sphere is labelled $|\psi\rangle$, meaning "the current state".
+The two ends of each axis of the sphere have names: $|0\rangle$ (north pole) and $|1\rangle$ (south pole) on z; $|{+}\rangle=\tfrac{1}{\sqrt2}(|0\rangle+|1\rangle)$ and $|{-}\rangle=\tfrac{1}{\sqrt2}(|0\rangle-|1\rangle)$ on x; $|{+i}\rangle=\tfrac{1}{\sqrt2}(|0\rangle+i|1\rangle)$ and $|{-i}\rangle=\tfrac{1}{\sqrt2}(|0\rangle-i|1\rangle)$ on y.
+"Measuring in the Z / X / Y basis" means measuring along that axis; the result is always one of its two ends.
+
+Drag θ slowly from 0 to π (180°) with "Show the orthogonal state (opposite point)" ticked; a dashed arrow marked ⟂ appears on the sphere.
+
+<Expect>
+
+The arrow travels from the north pole $|0\rangle$ to the south pole $|1\rangle$; P(0) falls smoothly from 1 to 0 and is exactly 0.5 on the equator (θ = 90°). The orthogonal state is always at the **opposite point** of the sphere (180° away), not 90° away.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Click the preset "|−⟩, measure X (relative phase)", then drag φ from π (180°) back to 0 while switching between the Z and X bases.
+
+<Expect>
+
+Z stays at 0.5 / 0.5 and shows no difference. In X, the $|{+}\rangle$ bar (that is, P(+)) rises from 0 to 1, following $P(+)=\dfrac{1+\cos\varphi}{2}$, which holds on the equator. A relative phase is measurable, provided you pick the right basis.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Keep θ and φ fixed and move only γ (the global phase). Look at all three bases.
+
+<Expect>
+
+Both amplitude needles turn by the same angle and change colour together. The point on the sphere does not move, and not one probability in any basis changes.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Click the preset "|0⟩" to go back to $|0\rangle$. Press H, then H again. Then, starting from $|0\rangle$ once more, press H, Z, H.
+
+<Expect>
+
+H is a 180° turn about the diagonal axis (x+z)/√2, so pressing it twice returns to the start. H–Z–H ends at $|1\rangle$: Z only changed the relative phase (half a turn around the equator), which the Z basis could not see at that moment, and the second H converted that phase difference into a measurable 0 / 1 difference.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Click the preset "|+⟩, measure Z". Choose 100 shots and press "Sample"; then change to 10000 shots and press "Sample" again. Repeat each with a few different seeds.
+
+<Expect>
+
+The bars scatter around 50%. With 100 shots they are off by roughly ±5 percentage points, with 10000 shots by roughly ±0.5: the standard error is $\sqrt{p(1-p)/N}$ ($p$ is the exact probability, $N$ the number of shots), so 100 times more shots buys only 10 times less scatter. The same seed always reproduces the same result.
+
+</Expect>
+
+</Task>
+
+</Tasks>
+
+<Analogy>
+
+In communications, an I/Q baseband sample is one complex number carrying amplitude and phase. The two amplitudes of a qubit are complex numbers too, and **the global phase behaves like a carrier-phase offset shared by transmitter and receiver**: with nothing to compare against, it cannot be measured; only the relative phase between the two components carries meaning. The Bloch sphere itself is the same geometry as the Poincaré sphere used for polarization.
+
+<Limit>
+
+An ADC reads out the full complex value of an I/Q sample, as many times as you like. Measuring a qubit returns **one bit** and collapses the state onto one end of the measurement axis; θ and φ can only be estimated by preparing the same state many times and collecting statistics. Also, two perpendicular directions in the I/Q plane are orthogonal, whereas on the Bloch sphere only **opposite** points are.
+
+</Limit>
+
+</Analogy>
+
+<Misconceptions>
+
+<Myth claim="Two states 90° apart on the Bloch sphere are orthogonal.">
+
+Orthogonal states (perfectly distinguishable in a single shot) sit at opposite points: $|0\rangle$ and $|1\rangle$, or $|{+}\rangle$ and $|{-}\rangle$. States 90° apart, such as $|0\rangle$ and $|{+}\rangle$, overlap with probability 1/2 and cannot be told apart with certainty in one measurement.
+
+</Myth>
+
+<Myth claim="Phase cannot be measured, so it does not matter.">
+
+Only the global phase is unobservable. The relative phase sets the outcome statistics in the X and Y bases and drives the interference you will see on the next pages; nearly all the power of quantum algorithms lives in relative phases.
+
+</Myth>
+
+<Myth claim="θ and φ are continuous real numbers, so one qubit stores infinitely many bits of information.">
+
+Preparing the state does take continuous parameters, but one measurement returns only one bit, and measuring changes the state. The point you see on the sphere is a statistic that takes many repetitions to draw.
+
+</Myth>
+
+</Misconceptions>
+
+<SelfCheck>
+
+<Q>
+
+Are $\tfrac{1}{\sqrt2}(|0\rangle-|1\rangle)$ and $\tfrac{1}{\sqrt2}(|1\rangle-|0\rangle)$ different physical states?
+
+<A>
+
+They are the same. The second is the first times −1, a global phase $e^{i\pi}$. Both are the point $|{-}\rangle$ on the Bloch sphere and give identical probabilities for every measurement.
+
+</A>
+
+</Q>
+
+<Q>
+
+$|{+}\rangle$ and $|{+i}\rangle$ both give 50 / 50 in the Z basis. Which basis separates them? Is a single shot guaranteed to tell them apart?
+
+<A>
+
+The X basis: $|{+}\rangle$ always gives +, while $|{+i}\rangle$ gives 50 / 50 (the Y basis does the reverse). A − result proves the state was $|{+i}\rangle$, but a + result fits both, so no single measurement is **guaranteed** to tell them apart: the two states are only 90° apart on the sphere, hence not orthogonal, and their overlap probability is 1/2.
+
+</A>
+
+</Q>
+
+<Q>
+
+You want P(0) to within ±1 percentage point (one standard error) and P(0) is about 0.5. How many repetitions do you need?
+
+<A>
+
+$\sqrt{0.5\times0.5/N}=0.01$ gives $N=2500$. Ten times better (±0.1 point) takes 250,000.
+
+</A>
+
+</Q>
+
+</SelfCheck>
+
+<MathDetails>
+
+With the global phase removed, any pure state of one qubit can be written as
+
+$$
+|\psi\rangle=\cos\frac\theta2\,|0\rangle+e^{i\varphi}\sin\frac\theta2\,|1\rangle,\qquad 0\le\theta\le\pi,\ 0\le\varphi<2\pi .
+$$
+
+The widget also keeps the global phase: the whole expression times $e^{i\gamma}$. The Bloch vector is $\vec r=(\sin\theta\cos\varphi,\ \sin\theta\sin\varphi,\ \cos\theta)$, which does not depend on $\gamma$. Note the $\theta/2$ in the state: it takes 180° on the sphere to reach the orthogonal state.
+
+Measuring along the unit axis $\hat m$ (outcomes labelled ±):
+
+$$
+P(\pm)=\frac{1\pm\vec r\cdot\hat m}{2}.
+$$
+
+For the Z basis, $\hat m=\hat z$ gives $P(0)=\cos^2\frac\theta2$; for the X basis, $P(+)=\dfrac{1+\sin\theta\cos\varphi}{2}$; for the Y basis, $P(+i)=\dfrac{1+\sin\theta\sin\varphi}{2}$.
+
+Rotation gates on this site are defined as $R_{\hat n}(\alpha)=e^{-i\alpha\,\hat n\cdot\vec\sigma/2}$, where $\vec\sigma=(X,Y,Z)$ are the three Pauli matrices (the 2×2 matrices of the X, Y and Z gates); it turns the Bloch vector about the unit vector $\hat n$ by $\alpha$ following the right-hand rule.
+The common gates are rotations times a global phase: $X=i\,R_x(\pi)$, $Y=i\,R_y(\pi)$, $Z=i\,R_z(\pi)$, $S=e^{i\pi/4}R_z(\pi/2)$, $T=e^{i\pi/8}R_z(\pi/4)$, $H=i\,R_{(\hat x+\hat z)/\sqrt2}(\pi)$.
+
+Overlap of two pure states ($\langle\psi_1|\psi_2\rangle$ is the inner product of the two state vectors): $|\langle\psi_1|\psi_2\rangle|^2=\dfrac{1+\vec r_1\cdot\vec r_2}{2}$, so orthogonal ⇔ $\vec r_1=-\vec r_2$.
+
+Scope: all of this assumes ideal pure states and ideal projective measurements, with no noise. Noise pulls the Bloch vector inside the sphere (mixed states); later topics use that.
+
+</MathDetails>
+
+<References>
+
+- M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information* (10th Anniversary Edition, Cambridge University Press, 2010), §1.2, §1.3.1, §2.2.7, §4.2. [doi:10.1017/CBO9780511976667](https://doi.org/10.1017/CBO9780511976667)
+- F. Bloch, "Nuclear Induction", Phys. Rev. **70**, 460–474 (1946). [doi:10.1103/PhysRev.70.460](https://doi.org/10.1103/PhysRev.70.460) (origin of the Bloch vector)
+- R. P. Feynman, F. L. Vernon and R. W. Hellwarth, "Geometrical Representation of the Schrödinger Equation for Solving Maser Problems", J. Appl. Phys. **28**, 49–52 (1957). [doi:10.1063/1.1722572](https://doi.org/10.1063/1.1722572) (the same picture works for any two-level system)
+
+</References>

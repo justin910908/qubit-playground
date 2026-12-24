@@ -1,0 +1,134 @@
+---
+import 'katex/dist/katex.min.css';
+import './styles/global.css';
+import { AUTHOR, REPO_URL, SITE_NAME, asset, href, langFromUrl, ui } from './i18n';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description } = Astro.props;
+const lang = langFromUrl(Astro.url);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// Same page in the other language. The "not found" page exists once (it is bilingual), so there the
+// switch goes to the other language's home page instead of a second 404.
+const page = Astro.url.pathname.slice(base.length).replace(/^\/en(\/|$)/, '/');
+const rest = /^\/404(\.html)?\/?$/.test(page) ? '/' : page;
+const other = lang === 'zh' ? `${base}/en${rest}` : `${base}${rest}`;
+const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
+---
+
+<!doctype html>
+<html lang={lang === 'zh' ? 'zh-Hant' : 'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description ?? ui.tagline[lang]} />
+    <meta name="author" content={AUTHOR} />
+    <link rel="icon" type="image/svg+xml" href={asset('favicon.svg')} />
+    <script is:inline>
+      (function () {
+        try {
+          const saved = localStorage.getItem('qp-theme');
+          document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        } catch {
+          /* storage blocked: fall back to the light theme */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{ui.skip[lang]}</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href={href(lang, '')}>
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="13" fill="var(--accent)"></circle>
+            <ellipse cx="16" cy="16" rx="13" ry="4.6" fill="none" stroke="var(--accent-ink)" stroke-opacity=".55" stroke-width="1.4"></ellipse>
+            <path d="M16 16 L23.5 7.5" stroke="var(--accent-ink)" stroke-width="2.4" stroke-linecap="round"></path>
+            <circle cx="23.5" cy="7.5" r="2.6" fill="#ffd27a"></circle>
+          </svg>
+          {SITE_NAME}
+        </a>
+        <nav class="site-nav" aria-label="site">
+          <a href={href(lang, '')}>{ui.topics[lang]}</a>
+          <a href={href(lang, 'about/')}>{ui.about[lang]}</a>
+          <a href={other} id="lang-switch" lang={lang === 'zh' ? 'en' : 'zh-Hant'}>{ui.switchLang[lang]}</a>
+          <button type="button" id="theme-toggle" aria-label={ui.theme[lang]} title={ui.theme[lang]}>◐</button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>© 2026 {AUTHOR}. {ui.footerLicense[lang]}</p>
+        <p>{ui.footerPrivacy[lang]} <a href={REPO_URL}>{ui.source[lang]}</a></p>
+      </div>
+    </footer>
+    <script>
+      const toggle = document.getElementById('theme-toggle');
+      toggle?.addEventListener('click', () => {
+        const next = document.documentElement.dataset['theme'] === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset['theme'] = next;
+        try {
+          localStorage.setItem('qp-theme', next);
+        } catch {
+          /* private mode: theme just won't persist */
+        }
+        window.dispatchEvent(new Event('qp-theme'));
+      });
+      // Skip link: move focus to the content without touching the URL hash (the hash holds widget state).
+      const main = document.getElementById('main');
+      document.querySelector<HTMLAnchorElement>('a.skip')?.addEventListener('click', (e) => {
+        if (!main) return;
+        e.preventDefault();
+        main.focus({ preventScroll: true });
+        main.scrollIntoView();
+      });
+      // Keep the widget state (URL hash) when switching language. The link is kept up to date all
+      // the time, so "open in new tab" and middle-click carry the state as well.
+      const sw = document.getElementById('lang-switch') as HTMLAnchorElement | null;
+      if (sw) {
+        const bare = sw.href.split('#')[0];
+        const sync = (): void => {
+          sw.href = bare + location.hash;
+        };
+        const flushAndSync = (): void => {
+          window.dispatchEvent(new Event('qp-flush-url')); // the widget writes its state to the URL with a short delay
+          sync();
+        };
+        sync();
+        window.addEventListener('hashchange', sync);
+        window.addEventListener('qp-url', sync);
+        for (const type of ['pointerdown', 'focus', 'click', 'auxclick', 'contextmenu']) sw.addEventListener(type, flushAndSync);
+      }
+      if ('serviceWorker' in navigator) {
+        const scope = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+        if (import.meta.env.PROD) {
+          navigator.serviceWorker.register(`${scope}sw.js`).catch((err: unknown) => console.error('Offline copy unavailable: the service worker could not be registered.', err));
+        } else {
+          // Development: `npm run preview` uses the same address and leaves its offline worker behind,
+          // which would keep answering with built pages. Remove it and its caches (see also public/sw.js).
+          const cleanUp = async (): Promise<void> => {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            const mine = regs.filter((r) => new URL(r.scope).pathname === scope);
+            await Promise.all(mine.map((r) => r.unregister()));
+            if ('caches' in window) {
+              const keys = await caches.keys();
+              // the names tools/sw-lib.mjs gives the caches of this copy of the site (new and old style)
+              const stale = (k: string): boolean => k.startsWith(`qubit-playground:${scope}:`) || /^qubit-playground-[0-9a-f]{16}$/.test(k);
+              await Promise.all(keys.filter(stale).map((k) => caches.delete(k)));
+            }
+            if (mine.length > 0 && navigator.serviceWorker.controller) location.reload();
+          };
+          cleanUp().catch(() => {
+            /* storage blocked: nothing to clean */
+          });
+        }
+      }
+    </script>
+  </body>
+</html>

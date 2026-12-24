@@ -1,0 +1,206 @@
+import Widget from './Widget.tsx';
+
+<Goal>
+
+When two qubits are entangled into a Bell state (a maximally entangled state), each one, looked at alone, is just a fair coin; all the information sits in the correlations between the two sides, and those correlations are stronger than any scheme "agreed in advance" can produce. The CHSH test turns that into one number, S.
+
+</Goal>
+
+<Predict>
+
+Two devices are loaded with the same PRNG seed at the factory. With no communication at all they output identical bits. The two qubits of a Bell state also give perfectly correlated results. Are these the same thing? Can any experiment tell them apart?
+
+<div slot="answer">
+
+Measuring along one direction cannot tell them apart. Let each side choose at random between two measurement angles and combine the four correlations into $S$: a shared seed (or any lookup table written in advance) can never exceed $|S|=2$, while a Bell state reaches $2\sqrt2\approx2.828$. That is the number you will dial in below.
+
+</div>
+
+</Predict>
+
+<Interactive presets={props.presets} stepper={props.stepper}>
+  <Widget client:load lang="en" />
+</Interactive>
+
+<Tasks>
+
+<Task>
+
+Notation: $|q_0q_1\rangle$ names a state of two bits; the left one is q0, the top wire of the circuit.
+Start at stage 0, then go to stage 1 and stage 2 (keep α at π/2). Watch the two small spheres and the numbers under them.
+
+<Expect>
+
+Stage 0: both arrows point to the north pole, $|r|=1$, purity $=1$. A purity of 1 means that this qubit, looked at alone, is in a definite state; 0.5 means a fair coin. Stage 1: the q0 arrow turns to $+x$ (the end labelled $|{+}\rangle$ on the sphere; $|{+}\rangle=(|0\rangle+|1\rangle)/\sqrt2$) and still has length 1 (a product state). Stage 2: only $|00\rangle$ and $|11\rangle$ remain, 0.707 each, and **both arrows shrink to the centre**: $|r|=0$, purity $=0.5$. The joint table keeps only its diagonal, 0.5 / 0.5, and every marginal is 0.5.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Stay at stage 2. At the start b equals a (both are 0°): read $E(a,b)$, then move b to 90° (π/2 more than a). Then move b and b′ freely and watch the "one side alone" table.
+
+<Expect>
+
+At $b=a$, $E(a,b)=+1$ (the two sides always agree); at $b-a=\pi/2$, $E=0$ (no relation at all); in between it is $\cos(a-b)$. Whatever the other side's angle does, your own P(+) stays at 0.500: the other side cannot send you a message by turning a knob.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Press "Best angles for this state". For the Bell state it sets $a=0$, $a'=90^\circ$, $b=45^\circ$, $b'=-45^\circ$.
+
+<Expect>
+
+The four correlations are $+0.707$, $+0.707$, $+0.707$, $-0.707$, so $S=2.828=2\sqrt2$. The pointer sits outside the classical band ($|S|\le2$), exactly on the tick of the quantum bound.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Leave the angles alone and go back to stage 1 (no CNOT yet). Try to push S up by moving the angles yourself, then press "Best angles for this state". Return to stage 2, set α to π/4 and press the same button again.
+
+<Expect>
+
+At stage 1 with the old angles, $S=0.000$. The button sets $a=a'=90^\circ$, $b=b'=0^\circ$ and gives $S=S_{\max}=2.000$; nothing you try gets higher: a product state never leaves the classical band. At stage 2 with α = π/4 (partly entangled) the button sets $a=0^\circ$, $a'=90^\circ$, $b=35.3^\circ$, $b'=-35.3^\circ$ and gives $S=S_{\max}=2.449$; the Bell state's $\pm45^\circ$ would give only 2.414 (the "partly entangled" preset). Less entanglement, less room above 2.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Press "H (α = π/2)" and then "Best angles for this state" to return to the Bell state with its best angles (or use the first preset). Set the shots per setting pair to 10, then 100, then 10000; for each, try seeds 0 to 5 and press Sample every time.
+
+<Expect>
+
+The standard error of $\hat S$ (the value of S estimated from the sample) is $\sqrt{2/N}$, where $N$ is the number of shots per setting pair: 0.447 at 10 shots, 0.141 at 100, 0.014 at 10000. Compare it with $S-2=0.828$. With 10 shots $\hat S$ moves in steps of 0.2 and the verdict flips from seed to seed: seeds 0, 1 and 2 give 2.400, 2.800 and 2.600, fewer than 2 standard errors above 2, which is not enough to claim a violation; seeds 3 and 5 give 3.000 and 3.400, which pass this page's threshold but also lie above $2\sqrt2$, more than any quantum state can really give. Ten shots are not evidence. With 100 shots these six seeds are 4.2 to 7.4 standard errors above 2; with 10000 they are 57.5 to 60.0, and the error bar is so short that the dot hides it. At any shot count $\hat S$ lands above $2\sqrt2$ about half of the time: that is statistical scatter, and the overshoot shrinks as the shot count grows.
+
+</Expect>
+
+</Task>
+
+</Tasks>
+
+<Analogy>
+
+Two devices loaded with the same PRNG seed, or two copies of the same one-time pad: with no communication, the two sides hold perfectly correlated bits. As long as you only measure Z, a Bell state looks just like that.
+
+<Limit>
+
+A shared seed is a "local hidden-variable" model: each side's output depends only on its own setting and on data shared in advance. However clever the lookup table, such a model never gives $|S|$ above 2; the Bell state reaches $2\sqrt2$. On the other hand, entanglement **cannot send a message** either: one side's own statistics do not depend on anything the other side does. For a Bell state, one side alone is a fair coin: its reduced state (what is left of this side when the other one is ignored) is $I/2$, half the 2×2 identity matrix, which gives 50/50 along every direction. The correlations show up only when the two records are compared afterwards over an ordinary channel.
+
+</Limit>
+
+</Analogy>
+
+<Misconceptions>
+
+<Myth claim="Entanglement lets you signal faster than light.">
+
+Each side's own outcome distribution (its marginal) does not depend on the other side's measurement angle: move the other side's angle in the widget and your P(+) does not change by a single digit. The correlation becomes visible only after the two sides compare results, and comparing needs classical communication.
+
+</Myth>
+
+<Myth claim="Each qubit of a Bell pair has its own state; we just do not know which.">
+
+If that were so, each side's outcome probabilities would depend only on its own state and its own angle. Random numbers shared in advance can imitate that, so $|S|$ could not exceed 2. The reduced state of one qubit of a Bell pair is $I/2$ (Bloch vector of length 0); it is not "some unknown arrow". That is why this page never draws an entangled state as two independent pure-state arrows.
+
+</Myth>
+
+<Myth claim="Correlation means entanglement.">
+
+Classical correlation is everywhere (the same seed, the same pad). In the "all four angles equal" preset every $E$ is 1, yet $S$ is only 2, which a classical scheme also reaches. What classical schemes cannot do is $|S|>2$.
+
+</Myth>
+
+</Misconceptions>
+
+<SelfCheck>
+
+<Q>
+
+In a Bell state the reduced state of q0 is $I/2$: 50/50 in the Z basis. How is that different from q0 being in $|{+}\rangle$?
+
+<A>
+
+$|{+}\rangle$ is a pure state (Bloch vector of length 1 along $+x$): an X measurement always gives +. $I/2$ has a Bloch vector of length 0: 50/50 along every direction, with purity 0.5 instead of 1.
+
+</A>
+
+</Q>
+
+<Q>
+
+With all four angles equal every $E$ is 1, the strongest correlation possible. Why is $S$ only 2?
+
+<A>
+
+$S=1+1+1-1=2$: the last term is subtracted. Perfect correlation along one direction can be produced with shared random numbers. To pass 2, the correlations for four **different** angle pairs must all be large at once (three times $+0.707$ and one $-0.707$), and no answer table written in advance can do that.
+
+</A>
+
+</Q>
+
+<Q>
+
+An ideal Bell state with the optimal angles has $S=2.828$. The widget's threshold is 2 standard errors; suppose you want to be more careful and ask for $S-2$ to be at least 5 standard errors of $\hat S$. How many shots per setting pair?
+
+<A>
+
+All four $E$ are $\pm0.707$, so $\sigma_S=\sqrt{4\times0.5/N}=\sqrt{2/N}$. Requiring $\sqrt{2/N}\le0.828/5=0.166$ gives $N\ge73$ (292 shots over the four pairs). This is the noise-free ideal; a real device has a smaller $S$ and needs more.
+
+</A>
+
+</Q>
+
+</SelfCheck>
+
+<MathDetails>
+
+Circuit: $|00\rangle \xrightarrow{R_y(\alpha)\ \text{on}\ q_0} \bigl(\cos\tfrac\alpha2|0\rangle+\sin\tfrac\alpha2|1\rangle\bigr)|0\rangle \xrightarrow{\text{CNOT}} \cos\tfrac\alpha2|00\rangle+\sin\tfrac\alpha2|11\rangle$.
+At $\alpha=\pi/2$, $R_y(\pi/2)|0\rangle=H|0\rangle$ and the result is the Bell state $|\Phi^+\rangle=(|00\rangle+|11\rangle)/\sqrt2$.
+
+Reduced state: ignoring the other qubit (the partial trace) leaves $\rho_A=\mathrm{Tr}_B|\psi\rangle\langle\psi|=\mathrm{diag}(\cos^2\tfrac\alpha2,\ \sin^2\tfrac\alpha2)$,
+with Bloch vector $(0,0,\cos\alpha)$ and purity $\mathrm{Tr}\rho_A^2=\frac{1+\cos^2\alpha}{2}$. At $\alpha=\pi/2$, $\rho_A=I/2$ ($I$ is the 2×2 identity matrix).
+
+Measurement: each side measures $A(a)=\cos a\,Z+\sin a\,X$ (outcomes $\pm1$), implemented as $R_y(-a)$ followed by a Z measurement. The correlation is
+
+$$
+E(a,b)=P_{++}+P_{--}-P_{+-}-P_{-+}=\cos a\cos b+\sin\alpha\,\sin a\sin b ,
+$$
+
+which is $E=\cos(a-b)$ for $|\Phi^+\rangle$.
+
+$$
+S=E(a,b)+E(a,b')+E(a',b)-E(a',b').
+$$
+
+Classical bound: if in every run the four answers $A,A',B,B'\in\{\pm1\}$ exist in advance, then $A(B+B')+A'(B-B')=\pm2$. As long as each side picks its angle at random, independently of those prepared answers (not from the same seed, for example), averaging gives $|S|\le2$.
+The minus sign may sit on any one of the four terms (that is the same as exchanging $a$ with $a'$, or $b$ with $b'$), so all four combinations have to stay within 2. For the setup of this page (two settings and two outcomes per side) the converse also holds: when none of the four exceeds 2, some mixture of answer tables written in advance reproduces the same four probability tables. The widget checks all four.
+
+Quantum bound (Tsirelson bound): $|S|\le2\sqrt2$. For the states on this page, with measurements restricted to the x–z plane, the best choice of the four angles gives $S_{\max}=2\sqrt{1+\sin^2\alpha}$; for the product states (stages 0 and 1) it is 2. At stage 2, one set of angles that reaches $S_{\max}$ is $a=0$, $a'=\pi/2$, $b=-b'=\arctan(\sin\alpha)$ ($45^\circ$ for the Bell state, $35.3^\circ$ at $\alpha=\pi/4$).
+
+Sampling: with $N$ shots per setting pair, $\hat E=(N_{\rm same}-N_{\rm diff})/N$ with standard error $\sqrt{(1-E^2)/N}$; the four pairs are independent, so $\sigma_S=\sqrt{\sum_i(1-E_i^2)/N}$.
+This page uses "$|\hat S|>2$ and $|\hat S|-2\ge2\sigma_S$" as the threshold for "a violation can be claimed". That number is a teaching choice, not a standard of proof: even when the exact $|S|$ is not above 2, chance alone can pass it. Where the normal approximation holds (many shots) that happens in at most about 2 % of runs; with few shots and correlations close to ±1 the approximation fails, and it can happen several times more often.
+
+Scope: ideal pure states, ideal projective measurements, no noise. The loopholes of real experiments (detection efficiency, locality) are not modelled; see the experimental papers below.
+
+</MathDetails>
+
+<References>
+
+- M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information* (10th Anniversary Edition, Cambridge University Press, 2010), §1.3.6, §2.4.3, §2.6. [doi:10.1017/CBO9780511976667](https://doi.org/10.1017/CBO9780511976667)
+- A. Einstein, B. Podolsky and N. Rosen, "Can Quantum-Mechanical Description of Physical Reality Be Considered Complete?", Phys. Rev. **47**, 777–780 (1935). [doi:10.1103/PhysRev.47.777](https://doi.org/10.1103/PhysRev.47.777)
+- J. S. Bell, "On the Einstein Podolsky Rosen paradox", Physics Physique Fizika **1**, 195–200 (1964). [doi:10.1103/PhysicsPhysiqueFizika.1.195](https://doi.org/10.1103/PhysicsPhysiqueFizika.1.195)
+- J. F. Clauser, M. A. Horne, A. Shimony and R. A. Holt, "Proposed Experiment to Test Local Hidden-Variable Theories", Phys. Rev. Lett. **23**, 880–884 (1969). [doi:10.1103/PhysRevLett.23.880](https://doi.org/10.1103/PhysRevLett.23.880) (the CHSH inequality)
+- B. S. Cirel'son, "Quantum generalizations of Bell's inequality", Lett. Math. Phys. **4**, 93–100 (1980). [doi:10.1007/BF00417500](https://doi.org/10.1007/BF00417500) (the bound $2\sqrt2$)
+- A. Aspect, J. Dalibard and G. Roger, "Experimental Test of Bell's Inequalities Using Time-Varying Analyzers", Phys. Rev. Lett. **49**, 1804–1807 (1982). [doi:10.1103/PhysRevLett.49.1804](https://doi.org/10.1103/PhysRevLett.49.1804) (experiment)
+- B. Hensen et al., "Loophole-free Bell inequality violation using electron spins separated by 1.3 kilometres", Nature **526**, 682–686 (2015). [doi:10.1038/nature15759](https://doi.org/10.1038/nature15759) (experiment)
+
+</References>

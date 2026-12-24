@@ -1,0 +1,7 @@
+---
+import { langFromUrl, ui } from '../i18n';
+import Section from './Section.astro';
+const lang = langFromUrl(Astro.url);
+---
+
+<Section n={8} label="math"><details><summary>{ui.mathOpen[lang]}</summary><slot /></details></Section>

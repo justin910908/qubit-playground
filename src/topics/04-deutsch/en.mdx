@@ -1,0 +1,185 @@
+import Widget from './Widget.tsx';
+
+<Goal>
+
+Deutsch's algorithm calls a black box (oracle) once and tells whether a 1-bit function is constant ($f(0)=f(1)$) or balanced ($f(0)\ne f(1)$). The point is not the saved query but two mechanisms that keep reappearing in later algorithms: **phase kickback** and **interference**.
+
+</Goal>
+
+<Predict>
+
+A black box holds a function $f$ with one input bit and one output bit. To learn whether $f(0)$ equals $f(1)$, how many times must a classical circuit ask it? The quantum circuit asks once and measures a single bit at the end. Did it read $f(0)$ and $f(1)$?
+
+<div slot="answer">
+
+Classically you need 2 queries: after seeing one output, one constant and one balanced function still fit. The quantum circuit needs 1 query, but it does **not** read $f(0)$ or $f(1)$. It obtains only the single bit $f(0)\oplus f(1)$ ($\oplus$ is XOR): 0 if they are equal, 1 if they differ.
+
+</div>
+
+</Predict>
+
+<Interactive presets={props.presets} stepper={props.stepper}>
+  <Widget client:load lang="en" />
+</Interactive>
+
+<Tasks>
+
+<Task>
+
+Notation: $|q_0q_1\rangle$ names the state of the two qubits, the left digit being the top wire q0; $|{+}\rangle$ and $|{-}\rangle$ are equal superpositions of $|0\rangle$ and $|1\rangle$ that differ only in the sign in front of $|1\rangle$; U_f in the circuit is the black box, and ⊗ puts the two single-qubit states side by side.
+Choose $f(x)=0$ and press → until step 2.
+
+<Expect>
+
+Four amplitude bars of equal height (0.5 each); $|01\rangle$ and $|11\rangle$ are cyan (phase π, i.e. −1). The measurement panel shows P(q0 = 0) = P(q0 = 1) = 0.5.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Load the preset "The phase-kickback moment" ($f(x)=x$, step 3) and flip between steps 2 and 3 with ← and →.
+
+<Expect>
+
+Only the $|10\rangle$ and $|11\rangle$ bars change colour: the amplitudes go from (+0.5, −0.5, +0.5, −0.5) to (+0.5, −0.5, −0.5, +0.5). In the branch table the x = 1 row turns to −, q1 still reads $|{-}\rangle$, and the Bloch arrow of q0 flips from $|{+}\rangle$ to $|{-}\rangle$. P(q0) is still 0.5 / 0.5.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Switch to $f(x)=1$, compare steps 2 and 3 again, then go on to step 4.
+
+<Expect>
+
+At step 3 **all four** bars change sign, yet the Bloch arrow does not move: −1 on both branches is only a global phase. At step 4 the state is −0.707 $|00\rangle$ + 0.707 $|01\rangle$ and P(q0 = 0) = 1, the same outcome as for $f(x)=0$.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Choose $f(x)=\text{NOT }x$. In "Classical contrast" turn the f(0) card, read the note, then turn the other one.
+
+<Expect>
+
+After one card you see f(0) = 1 and a query count of 1; the note lists the two functions that still fit: "f(x) = 1" (constant) and "f(x) = NOT x" (balanced). Only after the second card (count 2) is it known to be balanced. The quantum row stays at 1.
+
+</Expect>
+
+</Task>
+
+<Task>
+
+Take each of the four functions to step 5 (you can stay on step 5 and just switch the function; R returns to step 0).
+
+<Expect>
+
+$f(x)=0$ and $f(x)=1$ both give q0 = 0 (constant); $f(x)=x$ and $f(x)=\text{NOT }x$ both give q0 = 1 (balanced), each with probability 1.000. The two constant functions give identical measurement results: the algorithm cannot tell which one it was.
+
+</Expect>
+
+</Task>
+
+</Tasks>
+
+<Analogy>
+
+Think of $f$ as a 1-bit combinational block under test. An ordinary test bench drives 0, then 1, reads two outputs and compares them. Deutsch's circuit is more like a **differential measurement**: instead of two single-ended readings it reads the difference of the two responses directly. Whatever is common (a −1 on both branches) cancels, only the difference survives, and it is read back on the **input line**.
+
+<Limit>
+
+A real differential probe subtracts two voltages that are both physically there. To have $f(0)$ and $f(1)$ to subtract you need two copies of the block, one driven with 0 and one with 1 (or one copy run twice, holding the first result): $f$ is still evaluated twice. Here the box is invoked once, with a superposed input. You also get only the XOR, one bit: the individual values $f(0)$ and $f(1)$ can never be read out. And the saving is merely 2 queries down to 1. This is the smallest teaching example, not a practical speedup.
+
+</Limit>
+
+</Analogy>
+
+<Misconceptions>
+
+<Myth claim="The oracle computes f(0) and f(1) simultaneously, so we read both values at once.">
+
+A measurement returns one bit. After the box both branches of the superposition do carry a trace of $f$, but measuring directly would give just one branch at random. The algorithm uses the final H to make the branches interfere and obtains one **global property**, $f(0)\oplus f(1)$, at the price of giving up the individual values.
+
+</Myth>
+
+<Myth claim="The oracle writes its answer onto the target qubit q1.">
+
+It does when the target is $|0\rangle$ or $|1\rangle$. Here the target is $|{-}\rangle$: flipping it only produces a factor −1 and leaves its state as it was. That −1 is booked on that branch of the input q0; when only one branch is flipped, it is a relative phase between the two branches. The qubit you measure is q0; q1 is never measured.
+
+</Myth>
+
+</Misconceptions>
+
+<SelfCheck>
+
+<Q>
+
+Suppose you skip the X of step 1, so the target q1 enters the box as $|{+}\rangle$. What happens?
+
+<A>
+
+X leaves $|{+}\rangle$ completely unchanged (not even a −1), so none of the four functions leaves any phase and q0 always measures 0. Kickback needs a target state that picks up −1 when flipped, which is $|{-}\rangle$.
+
+</A>
+
+</Q>
+
+<Q>
+
+How do the states after step 3 differ for $f(x)=x$ and $f(x)=\text{NOT }x$? Can that be measured?
+
+<A>
+
+Only by an overall −1 (a global phase): one is $|{-}\rangle|{-}\rangle$, the other $-|{-}\rangle|{-}\rangle$. No measurement can see a global phase, so the algorithm cannot separate these two functions; it only knows both are balanced.
+
+</A>
+
+</Q>
+
+<Q>
+
+Why can the last step be labelled "exact", with no sampling?
+
+<A>
+
+In the ideal circuit the final H makes the two paths into one of the outcomes cancel completely, so the probability is exactly 0 or 1 and every run returns the same bit. On noisy hardware it is no longer exactly 1, and then you would repeat and take a majority.
+
+</A>
+
+</Q>
+
+</SelfCheck>
+
+<MathDetails>
+
+The oracle is $U_f|x\rangle|y\rangle=|x\rangle|y\oplus f(x)\rangle$ with $x$ on q0 and $y$ on q1. Put the target in $|{-}\rangle=(|0\rangle-|1\rangle)/\sqrt2$:
+
+$$
+U_f|x\rangle|{-}\rangle=|x\rangle\,\frac{|f(x)\rangle-|1\oplus f(x)\rangle}{\sqrt2}=(-1)^{f(x)}\,|x\rangle|{-}\rangle .
+$$
+
+That is phase kickback. The states step by step ($\otimes$ puts the two single-qubit states side by side; the subscript in $X_1$, $H_0$ is the qubit the gate acts on):
+
+$$
+|00\rangle\ \xrightarrow{X_1}\ |01\rangle\ \xrightarrow{H\otimes H}\ |{+}\rangle|{-}\rangle\ \xrightarrow{U_f}\ \frac{(-1)^{f(0)}|0\rangle+(-1)^{f(1)}|1\rangle}{\sqrt2}\otimes|{-}\rangle\ \xrightarrow{H_0}\ (-1)^{f(0)}\,|f(0)\oplus f(1)\rangle\otimes|{-}\rangle .
+$$
+
+Measuring q0 gives $f(0)\oplus f(1)$ with probability 1. The four oracles: $f=0$ is no gate; $f=1$ is X on q1; $f(x)=x$ is a CNOT (control q0, target q1); $f(x)=\text{NOT }x$ is that CNOT followed by X on q1.
+
+Scope: ideal gates, no noise, ideal measurement. "Two classical queries versus one quantum query" counts calls to the box (query complexity), not running time. Deutsch's original 1985 version succeeded only half of the time; this is the later deterministic form.
+
+</MathDetails>
+
+<References>
+
+- M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information* (10th Anniversary Edition, Cambridge University Press, 2010), §1.4.2, §1.4.3, §1.4.4. [doi:10.1017/CBO9780511976667](https://doi.org/10.1017/CBO9780511976667)
+- D. Deutsch, "Quantum theory, the Church–Turing principle and the universal quantum computer", Proc. R. Soc. Lond. A **400**, 97–117 (1985). [doi:10.1098/rspa.1985.0070](https://doi.org/10.1098/rspa.1985.0070) (the original, probabilistic version)
+- D. Deutsch and R. Jozsa, "Rapid solution of problems by quantum computation", Proc. R. Soc. Lond. A **439**, 553–558 (1992). [doi:10.1098/rspa.1992.0167](https://doi.org/10.1098/rspa.1992.0167) (generalisation to n input bits)
+- R. Cleve, A. Ekert, C. Macchiavello and M. Mosca, "Quantum algorithms revisited", Proc. R. Soc. Lond. A **454**, 339–354 (1998). [doi:10.1098/rspa.1998.0164](https://doi.org/10.1098/rspa.1998.0164) (the deterministic single-query form used today)
+
+</References>
